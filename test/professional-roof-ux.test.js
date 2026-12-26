@@ -223,3 +223,16 @@ test('Professional roof help popovers remain inside narrow and short viewports',
     placement: 'above'
   });
 });
+
+test('the popover accounts for the sticky header when space is tight', () => {
+  const { top, maximumHeight, placement } = getViewportPopoverPosition({
+    triggerRect: { top: 280, bottom: 305, right: 250 },
+    popoverRect: { width: 400, height: 300 },
+    viewportWidth: 320,
+    viewportHeight: 400,
+    headerBottom: 90
+  });
+  assert.equal(placement, 'above');
+  assert.equal(top, 102);
+  assert.equal(maximumHeight, 178);
+});

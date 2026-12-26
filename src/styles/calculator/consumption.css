@@ -1147,3 +1147,46 @@
     overflow-wrap: anywhere;
   }
 }
+
+.calculator-page--professional .professional-input-error {
+  order: 3;
+  margin: 0.8rem 0 0;
+  padding: 0.75rem 0.85rem;
+  border-inline-start: 3px solid #b53330;
+  background: #fff5f3;
+  color: #912723;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.calculator-page--professional
+  .consumption-inputs
+  .input-with-unit:has(input[aria-invalid='true']) {
+  border-color: #b53330;
+}
+.calculator-page--professional .professional-tariff-info > div {
+  width: min(22rem, 72vw);
+  max-height: min(22rem, 50vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 0.82rem;
+}
+.calculator-page--professional .tariff-mode-options label:has(input:checked) {
+  border-radius: 0.45rem;
+  background: #fff8dc;
+  box-shadow: 0 0 0 0.35rem #fff8dc;
+}
+@media (hover: hover) {
+  .calculator-page--professional
+    .consumption-inputs
+    > fieldset
+    > label:has(input:enabled:not(:checked)):hover,
+  .calculator-page--professional .tariff-mode-options label:has(input:enabled:not(:checked)):hover {
+    color: var(--color-ink);
+    background: #f1f5f6;
+    border-color: #667682;
+  }
+  .calculator-page--professional .professional-tariff-info > summary:hover {
+    color: #815400;
+    background: #fff3c5;
+  }
+}

@@ -1,4 +1,8 @@
-import { calculatePreliminaryRoofCapacity } from '../../domain/roof-capacity.js';
+import { consumptionBreakdown } from './energy-balance.js';
+import {
+  calculatePreliminaryRoofCapacity,
+  needsEngineeredLayout
+} from '../../domain/roof-capacity.js';
 import { formatTariffProvenance } from '../tariff-provenance.js';
 
 const PAGE_WIDTH_PT = 595.28;
@@ -26,11 +30,10 @@ const escapeHtml = (value) =>
   });
 
 const displayNumber = (value, locale, { maximumFractionDigits = 0 } = {}) => {
-  void locale;
   const numeric = asNumber(value);
   return numeric === null
     ? '—'
-    : new Intl.NumberFormat('en-US', { maximumFractionDigits }).format(numeric);
+    : new Intl.NumberFormat(locale, { maximumFractionDigits }).format(numeric);
 };
 
 const displayDate = (value, locale) => {
@@ -95,7 +98,7 @@ const reportStyles = `
     letter-spacing: .02em;
   }
   .pdf-brand__sun { width: 14pt; height: 14pt; flex: 0 0 auto; }
-  .pdf-brand__your { color: #0E2F57; }
+  .pdf-brand__your { color: #172E42; }
   .pdf-brand__energy { color: #F5B82E; }
   .pdf-badge {
     display: inline-flex;
@@ -119,7 +122,7 @@ const reportStyles = `
   }
   .pdf-page-title {
     margin: 0;
-    color: #0E2F57;
+    color: #172E42;
     font-size: 18pt;
     font-weight: 700;
     line-height: 1.12;
@@ -173,16 +176,16 @@ const reportStyles = `
     left: 0;
     height: 4pt;
     border-radius: 2pt;
-    background: var(--accent, #1F7AE0);
+    background: var(--accent, #287572);
     content: "";
   }
   .metric-card__label { color: #65798E; font-size: 8.5pt; line-height: 1.3; }
-  .metric-card__value { margin-top: 8pt; color: #0E2F57; font-size: 16pt; font-weight: 700; line-height: 1.05; }
+  .metric-card__value { margin-top: 8pt; color: #172E42; font-size: 16pt; font-weight: 700; line-height: 1.05; }
   .metric-card__unit { margin-top: 4pt; color: #65798E; font-size: 7.7pt; }
   .bar-track { height: 14pt; overflow: hidden; border-radius: 7pt; background: #F5F8FC; }
   .bar-fill { height: 100%; border-radius: inherit; }
-  .bar-fill--blue { background: #1F7AE0; }
-  .bar-fill--navy { background: #0E2F57; }
+  .bar-fill--blue { background: #287572; }
+  .bar-fill--navy { background: #172E42; }
   .month-chart { position: absolute; left: 16pt; right: 16pt; bottom: 22pt; height: 112pt; }
   .month-chart__bars {
     position: absolute;
@@ -203,10 +206,11 @@ const reportStyles = `
     bottom: 0;
     left: 0;
     height: var(--bar-height);
-    min-height: 2pt;
+    min-height: 0;
     border-radius: 2pt 2pt 0 0;
-    background: var(--bar-color, #1F7AE0);
+    background: var(--bar-color, #287572);
   }
+  .month-chart__bar span { position: absolute; bottom: calc(100% + 2pt); width: 100%; text-align: center; font-size: 6.2pt; color: #17324D; }
   .month-chart__label {
     position: absolute;
     top: calc(100% + 5pt);
@@ -217,33 +221,21 @@ const reportStyles = `
     transform: translateX(-50%);
   }
   .month-chart__unit { position: absolute; right: 0; bottom: -1pt; color: #65798E; font-size: 6.6pt; }
-  .assumption-card {
-    position: absolute;
-    width: 252.6pt;
-    height: 112pt;
-    border: .85pt solid #D9E5F1;
-    border-radius: 11pt;
-    background: #FFFFFF;
-    padding: 44pt 16pt 12pt;
-  }
-  .assumption-card__title {
-    position: absolute;
-    top: 14pt;
-    left: 14pt;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 132pt;
-    min-height: 21pt;
-    padding: 0 10pt;
-    border-radius: 11pt;
-    color: #0E2F57;
-    background: #EAF4FF;
-    font-size: 7.7pt;
-    font-weight: 700;
-    text-align: center;
-  }
-  .assumption-card__body { color: #17324D; font-size: 7.4pt; line-height: 1.34; }
+  .pdf-page--2 .pdf-row { min-height: 23pt; padding: 4pt 0; }
+  .pdf-page--3 .metric-card { height: 104pt; padding: 12pt; }
+  .metric-card__value { line-height: 1.22; overflow-wrap: anywhere; }
+  .pdf-details { position: absolute; inset: 120pt 40pt 42pt; display: grid; grid-template-rows: auto auto auto 1fr; gap: 11pt; }
+  .pdf-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10pt; }
+  .pdf-details .pdf-card, .assumption-card { padding: 11pt 12pt; }
+  .pdf-details .pdf-row { min-height: 0; padding: 4pt 0; align-items: center; grid-template-columns: 44% 1fr; gap: 6pt; }
+  .pdf-details .pdf-row__label { font-size: 7.6pt; }
+  .pdf-details .pdf-row__value { font-size: 8pt; }
+  .pdf-details h2 { color: #172E42; margin: 0 0 5pt; font-size: 10pt; }
+  .pdf-sources { background: #F5F8FC; }
+  .pdf-sources > div { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10pt; }
+  .assumption-card { border-radius: 9pt; border: .6pt solid #D9E5F1; }
+  .assumption-card__title { color: #172E42; font-size: 8.6pt; font-weight: 700; margin-bottom: 5pt; }
+  .assumption-card__body { color: #17324D; font-size: 7.6pt; line-height: 1.34; }
   .source-status { min-width: 0; }
   .source-status__label { min-height: 25pt; color: #65798E; font-size: 7.1pt; line-height: 1.2; }
   .source-status__state { display: flex; align-items: center; gap: 7pt; color: #17324D; font-size: 7.1pt; font-weight: 700; }
@@ -297,7 +289,7 @@ const metricCard = ({
   valueSize = 16
 }) => `<article class="metric-card" style="left:${x}pt;top:${top}pt;width:${width}pt;--accent:${accent}">
   <div class="metric-card__label">${escapeHtml(label)}</div>
-  <div class="metric-card__value" style="font-size:${valueSize}pt">${escapeHtml(value)}</div>
+  <div class="metric-card__value" style="font-size:${value.length > 18 ? 11 : valueSize}pt">${escapeHtml(value)}</div>
   ${unit ? `<div class="metric-card__unit">${escapeHtml(unit)}</div>` : ''}
 </article>`;
 
@@ -312,7 +304,10 @@ const dataRows = (rows) =>
     )
     .join('');
 
-const monthlyBarChart = ({ values, months, unit, kind }) => {
+const monthlyBarChart = ({ locale, values, months, unit, kind, unavailable }) => {
+  if (values?.length !== 12 || Array.from(values).some((value) => asNumber(value) === null)) {
+    return `<p class="pdf-kicker">${escapeHtml(unavailable)}</p>`;
+  }
   const numericValues = Array.from(
     { length: 12 },
     (_unused, index) => asNumber(values?.[index]) ?? 0
@@ -321,10 +316,10 @@ const monthlyBarChart = ({ values, months, unit, kind }) => {
   const bars = numericValues
     .map((value, index) => {
       const height = Math.max(0, Math.min(100, (value / maximum) * 100));
-      const color = index >= 5 && index <= 7 ? '#0E2F57' : '#1F7AE0';
+      const color = index >= 5 && index <= 7 ? '#172E42' : '#287572';
       const label = months?.[index]?.short ?? String(index + 1);
       return `<div class="month-chart__item">
-        <div class="month-chart__bar" data-monthly-bar="${index + 1}" style="--bar-height:${height.toFixed(2)}%;--bar-color:${color}" title="${escapeHtml(`${label}: ${value} ${unit}`)}"></div>
+        <div class="month-chart__bar" data-monthly-bar="${index + 1}" style="--bar-height:${height.toFixed(2)}%;--bar-color:${color}" title="${escapeHtml(`${label}: ${value} ${unit}`)}"><span>${displayNumber(value, locale)}</span></div>
         <span class="month-chart__label">${escapeHtml(label)}</span>
       </div>`;
     })
@@ -332,7 +327,7 @@ const monthlyBarChart = ({ values, months, unit, kind }) => {
   return `<div class="month-chart" data-monthly-chart="${escapeHtml(kind ?? 'chart')}" role="img" aria-label="${escapeHtml(unit)}"><div class="month-chart__bars">${bars}</div><span class="month-chart__unit">${escapeHtml(unit)}</span></div>`;
 };
 
-const comparisonBar = ({ label, value, max, tone = 'blue', unit }) => {
+const comparisonBar = ({ locale, label, value, max, unavailable, tone = 'blue', unit }) => {
   const numeric = asNumber(value) ?? 0;
   const safeMax = Math.max(asNumber(max) ?? 1, 1);
   const width = Math.max(0, Math.min(100, (numeric / safeMax) * 100));
@@ -341,7 +336,7 @@ const comparisonBar = ({ label, value, max, tone = 'blue', unit }) => {
     <div>
       <div style="display:flex;align-items:center;gap:8pt">
         <div class="bar-track" style="flex:1;background:#FFFFFF"><div class="bar-fill bar-fill--${tone}" style="width:${width.toFixed(2)}%"></div></div>
-        <strong style="min-width:112pt;text-align:right;color:#17324D;font-size:8.4pt">${escapeHtml(`${displayNumber(numeric, 'en-US')} ${unit}`)}</strong>
+        <strong style="min-width:112pt;text-align:right;color:#17324D;font-size:8.4pt">${escapeHtml(asNumber(value) === null ? unavailable : `${displayNumber(numeric, locale)} ${unit}`)}</strong>
       </div>
     </div>
   </div>`;
@@ -352,12 +347,7 @@ const sourceStatus = ({ label, status, color }) => `<div class="source-status">
   <div class="source-status__state"><span class="source-status__dot" style="--dot:${color}"></span><span>${escapeHtml(status)}</span></div>
 </div>`;
 
-const assumptionCard = ({
-  x,
-  top,
-  title,
-  body
-}) => `<article class="assumption-card" style="left:${x}pt;top:${top}pt">
+const assumptionCard = ({ title, body }) => `<article class="assumption-card">
   <div class="assumption-card__title">${escapeHtml(title)}</div>
   <div class="assumption-card__body">${escapeHtml(body)}</div>
 </article>`;
@@ -377,7 +367,7 @@ const equipmentDetails = ({ analysis, scenario, copy, locale }) => {
   const inverterKw = asNumber(inverter.selectedAcPowerKw ?? inverter.acPowerKw);
   return {
     module: moduleName
-      ? `${moduleName}${moduleWatts === null ? '' : ` · ${displayNumber(moduleWatts, locale)} W`}`
+      ? `${moduleName}${moduleWatts === null || moduleName.endsWith(`${moduleWatts} W`) ? '' : ` · ${displayNumber(moduleWatts, locale)} W`}`
       : copy.unavailable,
     inverter: inverterName
       ? `${inverterName}${inverterKw === null ? '' : ` · ${displayNumber(inverterKw, locale, { maximumFractionDigits: 1 })} kW`}`
@@ -409,6 +399,9 @@ const createCopy = ({ wizard, product }) => {
     annualSavings: pdf.annualSavings ?? wizard.metrics?.annualSavings ?? 'Annual savings',
     remainingGridDemand:
       pdf.remainingGridDemand ?? wizard.remainingGridDemand ?? 'Remaining annual grid demand',
+    surplus: wizard.surplusEnergy ?? 'Annual surplus',
+    unpricedSurplus:
+      wizard.surplusValueUnavailable ?? 'Unpriced surplus is excluded from the savings.',
     co2: pdf.co2 ?? wizard.environmental?.co2 ?? 'CO₂ reduction',
     perYear: pdf.perYear ?? 'per year',
     projectSummary: pdf.projectSummary ?? wizard.projectSummaryTitle ?? 'Your project summary',
@@ -548,8 +541,6 @@ const pageOne = ({ copy, passport, locale, values }) => {
     coordinates,
     annualConsumption,
     roofArea,
-    roofOrientation,
-    roofTilt,
     referenceYield,
     usableArea,
     mounting
@@ -562,51 +553,50 @@ const pageOne = ({ copy, passport, locale, values }) => {
     reportId: passport?.id,
     content: `
       <div style="position:absolute;top:42pt;right:40pt">${statusBadge(copy.preliminary)}</div>
-      <div style="position:absolute;top:75pt;left:420.3pt;width:135pt;height:100pt;border-radius:18pt;background:#EAF4FF">
+      <div style="position:absolute;top:75pt;left:420.3pt;width:135pt;height:100pt;border-radius:18pt;background:#EDF4F4">
         <div style="position:absolute;left:13pt;bottom:15pt;display:grid;grid-template-columns:repeat(5,18pt);grid-template-rows:repeat(3,16pt);gap:6pt 4pt">
           ${Array.from({ length: 15 }, () => '<span style="display:block;width:18pt;height:16pt;border:1pt solid #3B8EF3;background:#FFFFFF"></span>').join('')}
         </div>
         <span style="position:absolute;top:0;right:16pt;width:32pt;height:32pt;border-radius:50%;background:#F5B82E"></span>
       </div>
-      <h1 style="position:absolute;top:91pt;left:40pt;width:360pt;margin:0;color:#0E2F57;font-size:25pt;font-weight:700;line-height:1.12;letter-spacing:-.025em">${escapeHtml(copy.title)}</h1>
+      <h1 style="position:absolute;top:91pt;left:40pt;width:360pt;margin:0;color:#172E42;font-size:25pt;font-weight:700;line-height:1.12;letter-spacing:-.025em">${escapeHtml(copy.title)}</h1>
       <p style="position:absolute;top:184pt;left:40pt;width:370pt;margin:0;color:#65798E;font-size:10pt;line-height:1.42">${escapeHtml(copy.subtitle)}</p>
       <div style="position:absolute;top:238pt;left:40pt;width:515.28pt;display:flex;justify-content:space-between;gap:16pt;color:#65798E;font-size:7.6pt">
         <span>${escapeHtml(`${copy.generated}: ${displayDate(passport?.createdAt, locale)}`)}</span>
         ${passport?.id ? `<span style="text-align:right">${escapeHtml(`${copy.reportId}: ${passport.id}`)}</span>` : ''}
       </div>
-      <section style="position:absolute;top:268pt;left:40pt;width:${summaryWidth}pt;height:112pt;border-radius:12pt;background:#0E2F57;color:#FFFFFF">
-        <div style="position:absolute;top:27pt;left:18pt;width:210pt">
+      <section style="position:absolute;top:268pt;left:40pt;width:${summaryWidth}pt;height:112pt;border-radius:12pt;background:#172E42;color:#FFFFFF">
+        <div style="position:absolute;top:21pt;left:18pt;width:221pt">
           <div style="color:#BFD8F4;font-size:9.2pt;font-weight:700">${escapeHtml(copy.recommendedSystem)}</div>
-          <div style="margin-top:8pt;color:#FFFFFF;font-size:27pt;font-weight:700;line-height:1">${escapeHtml(`${displayNumber(capacityKwp, locale, { maximumFractionDigits: 1 })} kWp`)}</div>
+          <div style="margin-top:8pt;color:#FFFFFF;font-size:27pt;font-weight:700;line-height:1">${escapeHtml(`${displayNumber(capacityKwp, locale, { maximumFractionDigits: 3 })} kWp`)}</div>
           <div style="margin-top:9pt;color:#FFFFFF;font-size:9.7pt;font-weight:700">${escapeHtml(`${displayNumber(panelCount, locale)} × ${displayNumber(panelWatts, locale)} W ${copy.solarModule.toLowerCase()}`)}</div>
         </div>
-        <div style="position:absolute;top:22pt;left:260pt;width:240pt;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:34pt 34pt;gap:12pt 18pt">
-          <div><div style="color:#BFD8F4;font-size:7.8pt;line-height:1.18">${escapeHtml(copy.annualProduction)}</div><div style="margin-top:4pt;font-size:15.5pt;font-weight:700;white-space:nowrap">${escapeHtml(`${displayNumber(annualGeneration, locale)} kWh`)}</div></div>
-          <div><div style="color:#BFD8F4;font-size:7.8pt;line-height:1.18">${escapeHtml(copy.annualCoverage)}</div><div style="margin-top:4pt;font-size:15.5pt;font-weight:700">${escapeHtml(`${displayNumber(coverage, locale)}%`)}</div></div>
-          <div><div style="color:#BFD8F4;font-size:7.8pt;line-height:1.18">${escapeHtml(copy.annualSavings)}</div><div style="margin-top:4pt;font-size:13.5pt;font-weight:700;white-space:nowrap">${escapeHtml(`≈ ${annualSavingsDisplay} AMD`)}</div></div>
-          <div><div style="color:#BFD8F4;font-size:7.8pt;line-height:1.18">${escapeHtml(copy.remainingGridDemand)}</div><div style="margin-top:4pt;font-size:13.5pt;font-weight:700;white-space:nowrap">${escapeHtml(`${displayNumber(remainingGridDemand, locale)} kWh`)}</div></div>
+        <div style="position:absolute;top:14pt;left:252pt;right:15pt;display:grid;gap:9pt">
+          <div><div style="color:#BFD8F4;font-size:7.8pt;line-height:1.18">${escapeHtml(copy.annualSavings)}</div><div style="margin-top:4pt;font-size:13.5pt;font-weight:700;white-space:nowrap">${escapeHtml(annualSavingsDisplay === '—' ? copy.unavailable : `≈ ${annualSavingsDisplay} AMD`)}</div></div>
+          <div><div style="color:#BFD8F4;font-size:7.8pt;line-height:1.18">${escapeHtml(copy.remainingGridDemand)}</div><div style="margin-top:4pt;font-size:13.5pt;font-weight:700;white-space:nowrap">${escapeHtml(remainingGridDemand === null ? copy.unavailable : `${displayNumber(remainingGridDemand, locale)} kWh`)}</div></div>
         </div>
       </section>
-      ${metricCard({ x: 40, top: 396, width: metricWidth, label: copy.annualProduction, value: `${displayNumber(annualGeneration, locale)} kWh`, accent: '#1F7AE0' })}
+      ${metricCard({ x: 40, top: 396, width: metricWidth, label: copy.annualProduction, value: `${displayNumber(annualGeneration, locale)} kWh`, accent: '#287572' })}
       ${metricCard({ x: 214.76, top: 396, width: metricWidth, label: copy.annualCoverage, value: `${displayNumber(coverage, locale)}%`, accent: '#1F8F6A' })}
       ${metricCard({ x: 389.52, top: 396, width: metricWidth, label: copy.co2, value: `${displayNumber(co2, locale, { maximumFractionDigits: 2 })} t`, unit: copy.perYear, accent: '#F5B82E' })}
       <section class="pdf-card" style="position:absolute;top:506pt;left:40pt;width:515.28pt;height:190pt;padding:18pt 16pt">
-        <h2 style="margin:0;color:#0E2F57;font-size:13pt;font-weight:700">${escapeHtml(copy.projectSummary)}</h2>
+        <h2 style="margin:0;color:#172E42;font-size:13pt;font-weight:700">${escapeHtml(copy.projectSummary)}</h2>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24pt 20pt;margin-top:23pt">
           ${[
             [copy.property, coordinates],
             [copy.consumption, `${displayNumber(annualConsumption, locale)} ${copy.kwhPerYear}`],
-            [
-              copy.roof,
-              `${displayNumber(roofArea, locale, { maximumFractionDigits: 1 })} m² · ${displayNumber(roofOrientation, locale, { maximumFractionDigits: 0 })}° · ${displayNumber(roofTilt, locale, { maximumFractionDigits: 0 })}°`
-            ],
+            [copy.roof, `${displayNumber(roofArea, locale, { maximumFractionDigits: 1 })} m²`],
             [
               copy.pvgisReferenceYield,
-              `${displayNumber(referenceYield, locale)} ${copy.yieldPerYear}`
+              referenceYield === null
+                ? copy.unavailable
+                : `${displayNumber(referenceYield, locale)} ${copy.yieldPerYear}`
             ],
             [
               values.mountingMode === 'elevated' ? copy.preliminaryModuleArea : copy.usableArea,
-              `${displayNumber(usableArea, locale, { maximumFractionDigits: 1 })} m²`
+              usableArea === null
+                ? copy.unavailable
+                : `${displayNumber(usableArea, locale, { maximumFractionDigits: 1 })} m²`
             ],
             [copy.mounting, mounting]
           ]
@@ -653,55 +643,69 @@ const pageTwo = ({ copy, passport, locale, values, equipment }) => {
     content: `
       ${pageHeader({ title: copy.page2Title, subtitle: copy.page2Subtitle })}
       <section class="pdf-card" style="position:absolute;top:125pt;left:40pt;width:515.28pt;height:160pt;padding:23pt 16pt">
-        <h2 style="margin:0;color:#0E2F57;font-size:13pt">${escapeHtml(copy.recommendedSystem)}</h2>
-        <div style="position:absolute;top:56pt;left:16pt;width:165pt;color:#0E2F57;font-size:24pt;font-weight:700">${escapeHtml(`${displayNumber(capacityKwp, locale, { maximumFractionDigits: 1 })} kWp`)}</div>
+        <h2 style="margin:0;color:#172E42;font-size:13pt">${escapeHtml(copy.recommendedSystem)}</h2>
+        <div style="position:absolute;top:56pt;left:16pt;width:165pt;color:#172E42;font-size:${capacityKwp >= 1000 ? 16 : 22}pt;font-weight:700">${escapeHtml(`${displayNumber(capacityKwp, locale, { maximumFractionDigits: 3 })} kWp`)}</div>
         <div style="position:absolute;top:93pt;left:16pt;width:165pt;color:#17324D;font-size:9.4pt;font-weight:700">${escapeHtml(`${displayNumber(panelCount, locale)} × ${displayNumber(panelWatts, locale)} W ${copy.modulesWord}`)}</div>
-        <div style="position:absolute;top:53pt;left:205pt;width:205pt">
+        <div style="position:absolute;top:53pt;left:199pt;width:176pt">
           <div style="color:#65798E;font-size:8pt;font-weight:700">${escapeHtml(copy.solarModule)}</div>
           <div style="margin-top:5pt;color:#17324D;font-size:9.2pt;font-weight:700;line-height:1.25">${escapeHtml(equipment.module)}</div>
           <div style="margin-top:15pt;color:#65798E;font-size:8pt;font-weight:700">${escapeHtml(copy.inverter)}</div>
           <div style="margin-top:5pt;color:#17324D;font-size:9.2pt;font-weight:700;line-height:1.25">${escapeHtml(equipment.inverter)}</div>
         </div>
         <div style="position:absolute;top:18pt;right:14pt">${statusBadge(copy.preliminary)}</div>
-        <div style="position:absolute;top:78pt;right:14pt;width:108pt;height:68pt;border-radius:9pt;background:#EAF4FF;padding:9pt 10pt">
-          <div style="color:#0E2F57;font-size:8.5pt;font-weight:700">${escapeHtml(interpolate(copy.whyPanels, { count: displayNumber(panelCount, locale) }))}</div>
+        <div style="position:absolute;top:78pt;right:14pt;width:108pt;height:68pt;border-radius:9pt;background:#EDF4F4;padding:9pt 10pt">
+          <div style="color:#172E42;font-size:8.5pt;font-weight:700">${escapeHtml(interpolate(copy.whyPanels, { count: displayNumber(panelCount, locale) }))}</div>
           <div style="margin-top:5pt;color:#65798E;font-size:7.1pt;line-height:1.24">${escapeHtml(copy.sizingExplanation)}</div>
         </div>
       </section>
-      <section class="pdf-card" style="position:absolute;top:305pt;left:40pt;width:242pt;height:205pt;padding:18pt 16pt">
-        <h2 style="margin:0 0 9pt;color:#0E2F57;font-size:12pt">${escapeHtml(copy.roofCapacityTitle)}</h2>
+      <section class="pdf-card" style="position:absolute;top:305pt;left:40pt;width:242pt;height:219pt;padding:15pt 14pt">
+        <h2 style="margin:0 0 9pt;color:#172E42;font-size:12pt">${escapeHtml(copy.roofCapacityTitle)}</h2>
         ${dataRows([
           [copy.roofArea, `${displayNumber(roofArea, locale, { maximumFractionDigits: 1 })} m²`],
           [
             values.mountingMode === 'elevated' ? copy.preliminaryModuleArea : copy.usableArea,
-            `${displayNumber(usableArea, locale, { maximumFractionDigits: 1 })} m²`
+            usableArea === null
+              ? copy.unavailable
+              : `${displayNumber(usableArea, locale, { maximumFractionDigits: 1 })} m²`
           ],
           [
             copy.physicalModuleLimit,
-            `${displayNumber(physicalModuleLimit, locale)} ${copy.modulesWord}`
+            physicalModuleLimit === null
+              ? copy.unavailable
+              : `${displayNumber(physicalModuleLimit, locale)} ${copy.modulesWord}`
           ],
           [
             copy.physicalCapacity,
-            `${displayNumber(physicalCapacity, locale, { maximumFractionDigits: 1 })} kWp`
+            physicalCapacity === null
+              ? copy.unavailable
+              : `${displayNumber(physicalCapacity, locale, { maximumFractionDigits: 3 })} kWp`
           ]
         ])}
-        <div style="position:absolute;left:16pt;bottom:17pt;max-width:190pt;padding:5pt 10pt;border-radius:10pt;color:${roofLimited ? '#9A6A00' : '#1F8F6A'};background:${roofLimited ? '#FFF6D9' : '#EAF8F2'};font-size:7.2pt;font-weight:700">${escapeHtml(roofLimited ? copy.roofLimiting : copy.roofNotLimiting)}</div>
+        <div style="position:absolute;left:16pt;bottom:17pt;max-width:190pt;padding:5pt 10pt;border-radius:10pt;color:${roofLimited ? '#9A6A00' : '#1F8F6A'};background:${roofLimited ? '#FFF6D9' : '#EAF8F2'};font-size:7.2pt;font-weight:700">${escapeHtml(physicalCapacity === null ? copy.unavailable : roofLimited ? copy.roofLimiting : copy.roofNotLimiting)}</div>
       </section>
-      <section class="pdf-card" style="position:absolute;top:305pt;left:313pt;width:242.28pt;height:205pt;padding:18pt 16pt">
-        <h2 style="margin:0;color:#0E2F57;font-size:12pt">${escapeHtml(copy.energyBalanceTitle)}</h2>
+      <section class="pdf-card" style="position:absolute;top:305pt;left:313pt;width:242.28pt;height:219pt;padding:15pt 14pt">
+        <h2 style="margin:0;color:#172E42;font-size:12pt">${escapeHtml(copy.energyBalanceTitle)}</h2>
         <div style="margin-top:18pt">
           <div style="display:grid;grid-template-columns:76pt 1fr;gap:8pt;align-items:center"><span style="color:#65798E;font-size:8pt">${escapeHtml(copy.consumption)}</span><div><div style="display:flex;justify-content:flex-end;color:#17324D;font-size:8.2pt;font-weight:700">${escapeHtml(`${displayNumber(annualConsumption, locale)} kWh`)}</div><div class="bar-track" style="margin-top:4pt"><div class="bar-fill bar-fill--blue" style="width:${consumptionWidth.toFixed(2)}%"></div></div></div></div>
           <div style="display:grid;grid-template-columns:76pt 1fr;gap:8pt;align-items:center;margin-top:14pt"><span style="color:#65798E;font-size:8pt">${escapeHtml(copy.solarProduction)}</span><div><div style="display:flex;justify-content:flex-end;color:#17324D;font-size:8.2pt;font-weight:700">${escapeHtml(`${displayNumber(annualGeneration, locale)} kWh`)}</div><div class="bar-track" style="margin-top:4pt"><div class="bar-fill bar-fill--navy" style="width:${generationWidth.toFixed(2)}%"></div></div></div></div>
         </div>
         <div style="margin-top:18pt;color:#17324D;font-size:9.2pt;font-weight:700">${escapeHtml(interpolate(copy.coverageSentence, { value: displayNumber(coverage, locale) }))}</div>
-        <div style="margin-top:10pt;color:#65798E;font-size:8.2pt;line-height:1.35">${escapeHtml(`${copy.remainingGridDemand}: ${displayNumber(remainingGridDemand, locale)} kWh`)}</div>
+        <div style="margin-top:10pt;color:#65798E;font-size:8.2pt;line-height:1.35">${escapeHtml(`${copy.remainingGridDemand}: ${remainingGridDemand === null ? copy.unavailable : `${displayNumber(remainingGridDemand, locale)} kWh`}`)}</div>
       </section>
       <section class="pdf-card" style="position:absolute;top:540pt;left:40pt;width:515.28pt;height:150pt;padding:17pt 14pt;background:#F5F8FC">
-        <h2 style="margin:0;color:#0E2F57;font-size:10pt">${escapeHtml(copy.roofReferenceTitle)}</h2>
-        ${comparisonBar({ label: copy.pvgisReferenceYield, value: referenceYield, max: yieldMax, tone: 'blue', unit: copy.yieldPerYear })}
-        ${comparisonBar({ label: copy.roofSpecificYield, value: roofYield, max: yieldMax, tone: 'navy', unit: copy.yieldPerYear })}
+        <h2 style="margin:0;color:#172E42;font-size:10pt">${escapeHtml(copy.roofReferenceTitle)}</h2>
+        ${comparisonBar({ locale, unavailable: copy.unavailable, label: copy.pvgisReferenceYield, value: referenceYield, max: yieldMax, tone: 'blue', unit: copy.yieldPerYear })}
+        ${comparisonBar({ locale, unavailable: copy.unavailable, label: copy.roofSpecificYield, value: roofYield, max: yieldMax, tone: 'navy', unit: copy.yieldPerYear })}
         <p style="position:absolute;right:14pt;bottom:9pt;left:14pt;margin:0;color:#65798E;font-size:7.4pt;line-height:1.3">${escapeHtml(copy.roofYieldExplanation)}</p>
       </section>
+      ${
+        values.surplus >= 0.5
+          ? `<aside class="pdf-card" style="position:absolute;top:706pt;left:40pt;width:515.28pt;padding:12pt 14pt;font-size:8.5pt;line-height:1.3">
+        <strong>${escapeHtml(copy.surplus)} · ${displayNumber(values.surplus, locale)} kWh</strong>
+        ${values.surplusUnpriced ? `<p style="margin:5pt 0 0">${escapeHtml(copy.unpricedSurplus)}</p>` : ''}
+      </aside>`
+          : ''
+      }
     `
   });
 };
@@ -727,28 +731,28 @@ const pageThree = ({ copy, passport, locale, values }) => {
     reportId: passport?.id,
     content: `
       ${pageHeader({ title: copy.page3Title, subtitle: copy.page3Subtitle })}
-      ${metricCard({ x: 40, top: 135, width: metricWidth, label: copy.annualSavings, value: `≈ ${annualSavingsDisplay} AMD`, accent: '#1F8F6A' })}
-      ${metricCard({ x: 214.43, top: 135, width: metricWidth, label: copy.payback, value: `≈ ${paybackDisplay} ${copy.years}`, accent: '#F5B82E' })}
-      ${metricCard({ x: 388.86, top: 135, width: metricWidth, label: copy.twentyFiveYears, value: `≈ ${savings25Display} AMD`, accent: '#1F7AE0', valueSize: 14.2 })}
-      <section class="pdf-card" style="position:absolute;top:261pt;left:40pt;width:515.28pt;height:84pt;padding:18pt 16pt;background:#F5F8FC">
+      ${metricCard({ x: 40, top: 135, width: metricWidth, label: copy.annualSavings, value: annualSavingsDisplay === '—' ? copy.unavailable : `≈ ${annualSavingsDisplay} AMD`, accent: '#1F8F6A' })}
+      ${metricCard({ x: 214.43, top: 135, width: metricWidth, label: copy.payback, value: paybackDisplay === '—' ? copy.unavailable : `≈ ${paybackDisplay} ${copy.years}`, accent: '#F5B82E' })}
+      ${metricCard({ x: 388.86, top: 135, width: metricWidth, label: copy.twentyFiveYears, value: savings25Display === '—' ? copy.unavailable : `≈ ${savings25Display} AMD`, accent: '#287572', valueSize: 14.2 })}
+      <section class="pdf-card" style="position:absolute;top:261pt;left:40pt;width:515.28pt;height:98pt;padding:12pt 16pt;background:#F5F8FC">
         <div style="width:250pt">
-          <div style="color:#0E2F57;font-size:10pt;font-weight:700">${escapeHtml(copy.budgetRange)}</div>
-          <div style="margin-top:9pt;color:#0E2F57;font-size:18pt;font-weight:700">${escapeHtml(`${displayNumber(budgetMin, locale)} - ${displayNumber(budgetMax, locale)} AMD`)}</div>
+          <div style="color:#172E42;font-size:10pt;font-weight:700">${escapeHtml(copy.budgetRange)}</div>
+          <div style="margin-top:9pt;color:#172E42;font-size:14pt;font-weight:700">${escapeHtml(budgetMin === null || budgetMax === null ? copy.unavailable : `${displayNumber(budgetMin, locale)} – ${displayNumber(budgetMax, locale)} AMD`)}</div>
         </div>
-        <div style="position:absolute;top:18pt;right:16pt;width:210pt;color:#65798E;font-size:8.3pt;line-height:1.35">
-          <div>${escapeHtml(interpolate(copy.centralEstimate, { value: `${displayNumber(budgetMid, locale)} AMD` }))}</div>
-          <div style="margin-top:8pt;font-size:7.3pt">${escapeHtml(storagePriceUnavailable ? copy.storagePriceUnavailable : copy.budgetDisclaimer)}</div>
+        <div style="position:absolute;top:12pt;right:16pt;width:210pt;color:#65798E;font-size:8.3pt;line-height:1.35">
+          <div>${escapeHtml(budgetMid === null ? '' : interpolate(copy.centralEstimate, { value: `${displayNumber(budgetMid, locale)} AMD` }))}</div>
+          <div style="margin-top:6pt;font-size:7.3pt">${escapeHtml(storagePriceUnavailable ? copy.storagePriceUnavailable : copy.budgetDisclaimer)}</div>
         </div>
       </section>
       <section class="pdf-card" style="position:absolute;top:375pt;left:40pt;width:515.28pt;height:190pt;padding:17pt 16pt">
-        <h2 style="margin:0;color:#0E2F57;font-size:9.5pt">${escapeHtml(copy.monthlyProductionTitle)}</h2>
-        ${monthlyBarChart({ values: monthlyGeneration, months: copy.months, unit: 'kWh', kind: 'production' })}
+        <h2 style="margin:0;color:#172E42;font-size:9.5pt">${escapeHtml(copy.monthlyProductionTitle)}</h2>
+        ${monthlyBarChart({ locale, unavailable: copy.unavailable, values: monthlyGeneration, months: copy.months, unit: 'kWh', kind: 'production' })}
         <p style="position:absolute;left:16pt;bottom:8pt;margin:0;color:#65798E;font-size:7.4pt">${escapeHtml(interpolate(copy.monthlyProductionNote, { value: displayNumber(annualGeneration, locale) }))}</p>
       </section>
       <section class="pdf-card" style="position:absolute;top:600pt;left:40pt;width:515.28pt;height:175pt;padding:17pt 16pt">
-        <h2 style="margin:0;color:#0E2F57;font-size:10pt">${escapeHtml(copy.pvgisMonthlyTitle)}</h2>
-        ${monthlyBarChart({ values: monthlyReference, months: copy.months, unit: 'kWh/kWp', kind: 'pvgis' })}
-        <p style="position:absolute;left:16pt;bottom:8pt;width:465pt;margin:0;color:#65798E;font-size:7.2pt;line-height:1.25">${escapeHtml(interpolate(copy.pvgisMonthlyNote, { value: displayNumber(referenceYield, locale) }))}</p>
+        <h2 style="margin:0;color:#172E42;font-size:10pt">${escapeHtml(copy.pvgisMonthlyTitle)}</h2>
+        ${monthlyBarChart({ locale, unavailable: copy.unavailable, values: monthlyReference, months: copy.months, unit: 'kWh/kWp', kind: 'pvgis' })}
+        <p style="position:absolute;left:16pt;bottom:8pt;width:465pt;margin:0;color:#65798E;font-size:7.2pt;line-height:1.25">${escapeHtml(referenceYield === null ? '' : interpolate(copy.pvgisMonthlyNote, { value: displayNumber(referenceYield, locale) }))}</p>
       </section>
     `
   });
@@ -792,7 +796,7 @@ const pageFour = ({ copy, passport, locale, values, equipment }) => {
     sourceStatus({
       label: copy.sourceTariff,
       status: hasTariff ? tariffSourceStatus : copy.sourceUnavailable,
-      color: hasTariff ? '#1F7AE0' : '#65798E'
+      color: hasTariff ? '#287572' : '#65798E'
     }),
     sourceStatus({
       label: copy.sourceEquipment,
@@ -811,48 +815,49 @@ const pageFour = ({ copy, passport, locale, values, equipment }) => {
     reportId: passport?.id,
     content: `
       ${pageHeader({ title: copy.page4Title, subtitle: copy.page4Subtitle })}
-      <section class="pdf-card" style="position:absolute;top:125pt;left:40pt;width:252.64pt;height:260pt;padding:18pt 16pt">
-        <h2 style="margin:0 0 8pt;color:#0E2F57;font-size:12pt">${escapeHtml(copy.inputsTitle)}</h2>
+      <div class="pdf-details"><div class="pdf-columns"><section class="pdf-card">
+        <h2 style="margin:0 0 8pt;color:#172E42;font-size:12pt">${escapeHtml(copy.inputsTitle)}</h2>
         ${dataRows([
           [copy.coordinates, coordinates],
           [copy.consumption, `${displayNumber(annualConsumption, locale)} kWh`],
           [copy.inputMethod, modeLabel],
           [copy.tariff, hasTariff ? tariffSummary : copy.unavailable],
           [copy.storageRequest, storageRequested ? copy.yes : copy.no],
-          [
-            copy.roof,
-            `${displayNumber(roofArea, locale, { maximumFractionDigits: 1 })} m² · ${displayNumber(roofOrientation, locale, { maximumFractionDigits: 0 })}° · ${displayNumber(roofTilt, locale, { maximumFractionDigits: 0 })}°`
-          ],
+          [copy.roof, `${displayNumber(roofArea, locale, { maximumFractionDigits: 1 })} m²`],
           [
             copy.roofAzimuth,
-            `${displayNumber(roofOrientation, locale, { maximumFractionDigits: 0 })}°`
+            `${displayNumber(roofOrientation, locale, { maximumFractionDigits: 3 })}°`
           ],
-          [copy.roofTilt, `${displayNumber(roofTilt, locale, { maximumFractionDigits: 0 })}°`],
-          ...(arrayTilt === null
+          [copy.roofTilt, `${displayNumber(roofTilt, locale, { maximumFractionDigits: 3 })}°`],
+          ...(values.mountingMode === 'roof-parallel' || arrayTilt === null
             ? []
             : [
                 [
                   copy.arrayAzimuth,
-                  `${displayNumber(arrayAzimuth, locale, { maximumFractionDigits: 0 })}°`
+                  `${displayNumber(arrayAzimuth, locale, { maximumFractionDigits: 3 })}°`
                 ],
                 [
                   copy.arrayTilt,
-                  `${displayNumber(arrayTilt, locale, { maximumFractionDigits: 0 })}°`
+                  `${displayNumber(arrayTilt, locale, { maximumFractionDigits: 3 })}°`
                 ]
               ]),
           [copy.mounting, mounting]
         ])}
       </section>
-      <section class="pdf-card" style="position:absolute;top:125pt;left:302.64pt;width:252.64pt;height:260pt;padding:18pt 16pt">
-        <h2 style="margin:0 0 8pt;color:#0E2F57;font-size:12pt">${escapeHtml(copy.calculationBasisTitle)}</h2>
+      <section class="pdf-card">
+        <h2 style="margin:0 0 8pt;color:#172E42;font-size:12pt">${escapeHtml(copy.calculationBasisTitle)}</h2>
         ${dataRows([
           [
             copy.pvgisReferenceYield,
-            `${displayNumber(referenceYield, locale)} ${copy.yieldPerYear}`
+            referenceYield === null
+              ? copy.unavailable
+              : `${displayNumber(referenceYield, locale)} ${copy.yieldPerYear}`
           ],
           [
             copy.pvgisReferenceOrientation,
-            `${displayNumber(referenceAzimuth, locale, { maximumFractionDigits: 0 })}° / ${displayNumber(referenceTilt, locale, { maximumFractionDigits: 0 })}°`
+            referenceAzimuth === null || referenceTilt === null
+              ? copy.unavailable
+              : `${displayNumber(referenceAzimuth, locale, { maximumFractionDigits: 0 })}° / ${displayNumber(referenceTilt, locale, { maximumFractionDigits: 0 })}°`
           ],
           [copy.roofSpecificYield, `${displayNumber(roofYield, locale)} ${copy.yieldPerYear}`],
           ...(layoutGcr === null
@@ -867,35 +872,43 @@ const pageFour = ({ copy, passport, locale, values, equipment }) => {
                   `${displayNumber(limitProfileAngleDegrees, locale, { maximumFractionDigits: 0 })}°`
                 ]
               ]),
-          ...(layoutGcr === null ? [] : [[copy.preliminaryLayoutNote, '']]),
+
           [
             values.mountingMode === 'elevated' ? copy.preliminaryModuleArea : copy.usableArea,
-            `${displayNumber(usableArea, locale, { maximumFractionDigits: 1 })} m²`
+            usableArea === null
+              ? copy.unavailable
+              : `${displayNumber(usableArea, locale, { maximumFractionDigits: 1 })} m²`
           ],
           [
             copy.physicalModuleLimit,
-            `${displayNumber(physicalModuleLimit, locale)} ${copy.modulesWord} / ${displayNumber(physicalCapacity, locale, { maximumFractionDigits: 1 })} kWp`
+            physicalModuleLimit === null
+              ? copy.unavailable
+              : `${displayNumber(physicalModuleLimit, locale)} ${copy.modulesWord} / ${displayNumber(physicalCapacity, locale, { maximumFractionDigits: 3 })} kWp`
           ],
           [copy.solarModule, equipment.module],
           [copy.inverter, equipment.inverter]
         ])}
       </section>
-      <section class="pdf-card" style="position:absolute;top:367pt;left:40pt;width:515.28pt;height:88pt;padding:17pt 16pt;background:#F5F8FC">
-        <h2 style="position:absolute;top:18pt;left:16pt;margin:0;color:#0E2F57;font-size:10pt">${escapeHtml(copy.sourcesTitle)}</h2>
-        <div style="position:absolute;top:17pt;left:98pt;right:16pt;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14pt">${sourceItems}</div>
+      </div>
+      <section class="pdf-card pdf-sources">
+        <h2>${escapeHtml(copy.sourcesTitle)}</h2>
+        <div>${sourceItems}</div>
       </section>
-      <h2 style="position:absolute;top:510pt;left:40pt;width:515.28pt;margin:0;color:#0E2F57;font-size:12pt">${escapeHtml(copy.assumptionsTitle)}</h2>
-      ${assumptionCard({ x: 40, top: 569, title: copy.assumptionSolarTitle, body: copy.assumptionSolarText })}
+      <h2>${escapeHtml(copy.assumptionsTitle)}</h2>
+      <div class="pdf-columns">
+      ${assumptionCard({ title: copy.assumptionSolarTitle, body: copy.assumptionSolarText })}
       ${assumptionCard({
-        x: 302.64,
-        top: 569,
         title: copy.assumptionRoofTitle,
-        body: interpolate(copy.assumptionRoofText, {
-          ratio: displayNumber(values.roofUsableRatioPercent, locale)
-        })
+        body:
+          values.roofUsableRatioPercent === null
+            ? copy.preliminaryLayoutNote
+            : interpolate(copy.assumptionRoofText, {
+                ratio: displayNumber(values.roofUsableRatioPercent, locale)
+              })
       })}
-      ${assumptionCard({ x: 40, top: 696, title: copy.assumptionFinanceTitle, body: copy.assumptionFinanceText })}
-      ${assumptionCard({ x: 302.64, top: 696, title: copy.assumptionEngineeringTitle, body: copy.assumptionEngineeringText })}
+      ${assumptionCard({ title: copy.assumptionFinanceTitle, body: copy.assumptionFinanceText })}
+      ${assumptionCard({ title: copy.assumptionEngineeringTitle, body: copy.assumptionEngineeringText })}
+</div></div>
     `
   });
 };
@@ -913,7 +926,7 @@ export const createCalculatorPdfReportHtml = ({
   locale
 }) => {
   const scenario = analysis?.selectedScenario;
-  if (!analysis || !scenario) return null;
+  if (!analysis || !scenario || needsEngineeredLayout(analysis.roof ?? state?.roof)) return null;
 
   const copy = createCopy({ wizard, product });
   const coordinatesObject = analysis.property?.coordinates;
@@ -922,12 +935,20 @@ export const createCalculatorPdfReportHtml = ({
   const tariff = analysis.financial?.tariff ?? {};
   const financial = scenario.financial ?? {};
   const storagePriceUnavailable = financial.storagePriceUnavailable === true;
+  // Storage is sized separately. Match the explicitly solar-only values and
+  // labels on the results screen, including for the first-page summary.
+  if (storagePriceUnavailable) {
+    copy.annualSavings = wizard.solarOnlyAnnualSavings ?? 'Solar-only annual savings';
+    copy.payback = wizard.solarOnlyPayback ?? 'Solar-only payback';
+    copy.twentyFiveYears = wizard.solarOnlyTwentyFiveYears ?? 'Solar-only 25-year value';
+    copy.budgetRange = wizard.solarOnlyBudget ?? 'Solar-only budget';
+  }
   const estimate = scenario.commercialEstimate ?? analysis.commercialEstimate ?? {};
   const referencePotential = state.sitePotential ?? null;
   const annualConsumption =
     asNumber(scenario.energyBalance?.annualConsumptionKwh) ?? asNumber(consumption.annualKwh);
   const annualGeneration = asNumber(scenario.generation?.annualKwh);
-  const remainingGridDemand = Math.max(0, (annualConsumption ?? 0) - (annualGeneration ?? 0));
+  const { remainingKwh: remainingGridDemand } = consumptionBreakdown(scenario);
   const roofCapacity = calculatePreliminaryRoofCapacity({
     roofAreaSqm: roof.areaSqm,
     projectedRoofAreaSqm: roof.projectedAreaSqm,
@@ -942,7 +963,7 @@ export const createCalculatorPdfReportHtml = ({
   const equipment = equipmentDetails({ analysis, scenario, copy, locale });
   const roofLimited = Boolean(scenario.limitations?.includes?.('ROOF_CAPACITY_LIMIT'));
   const coordinates = coordinatesObject
-    ? `${displayNumber(coordinatesObject.lat, locale, { maximumFractionDigits: 5 })}, ${displayNumber(coordinatesObject.lng, locale, { maximumFractionDigits: 5 })}`
+    ? `${displayNumber(coordinatesObject.lat, 'en-US', { maximumFractionDigits: 5 })}, ${displayNumber(coordinatesObject.lng, 'en-US', { maximumFractionDigits: 5 })}`
     : copy.unavailable;
   const mounting =
     roof.mountingMode === 'elevated'
@@ -950,6 +971,7 @@ export const createCalculatorPdfReportHtml = ({
       : (wizard.parallel ?? copy.unavailable);
   const tariffSummary = formatTariffProvenance({
     tariff,
+    locale,
     strings: copy.tariffStrings,
     formatRate: (value) => displayNumber(value, locale, { maximumFractionDigits: 2 })
   });
@@ -962,9 +984,15 @@ export const createCalculatorPdfReportHtml = ({
     annualConsumption,
     coverage: asNumber(scenario.coveragePercent),
     annualSavingsDisplay: storagePriceUnavailable
-      ? '—'
+      ? displayEstimate(
+          financial.solarOnlyAnnualSavingsAmd,
+          financial.solarOnlyAnnualSavingsRangeAmd,
+          locale
+        )
       : displayEstimate(financial.annualSavingsAmd, financial.annualSavingsRangeAmd, locale),
     remainingGridDemand,
+    surplus: asNumber(scenario.energyBalance?.surplusEnergyKwh),
+    surplusUnpriced: asNumber(financial.surplusCompensationValueAmd) === null,
     co2: asNumber(analysis.environmental?.avoidedCo2Tons),
     coordinates,
     inputMode: consumption.mode ?? state.consumption?.mode ?? null,
@@ -980,7 +1008,9 @@ export const createCalculatorPdfReportHtml = ({
             : tariff.kind === 'automatic-standard-residential'
               ? copy.sourceTariffRegistry
               : copy.sourceUnavailable,
-    storageRequested: Boolean(state.storageRequired),
+    storageRequested: Boolean(
+      state.storageRequired || storagePriceUnavailable || analysis.storageRecommendation
+    ),
     roofArea: asNumber(roof.areaSqm),
     roofOrientation: asNumber(roof.roofAzimuthDegrees ?? roof.orientationDegrees),
     roofTilt: asNumber(roof.roofTiltDegrees ?? roof.tiltDegrees),
@@ -1003,20 +1033,29 @@ export const createCalculatorPdfReportHtml = ({
     referenceTilt: asNumber(referencePotential?.orientation?.tiltDegrees),
     roofYield: asNumber(analysis.production?.annualYieldKwhPerKwp),
     paybackDisplay: storagePriceUnavailable
-      ? '—'
+      ? displayEstimate(
+          financial.solarOnlyPaybackYears,
+          financial.solarOnlyPaybackRangeYears,
+          locale,
+          { maximumFractionDigits: 1 }
+        )
       : displayEstimate(financial.paybackYears, financial.paybackRangeYears, locale, {
           maximumFractionDigits: 1
         }),
     savings25Display: storagePriceUnavailable
-      ? '—'
+      ? displayEstimate(
+          financial.solarOnlyGrossSavings25YearsAmd,
+          financial.solarOnlyGrossSavings25YearsRangeAmd,
+          locale
+        )
       : displayEstimate(
           financial.grossSavings25YearsAmd,
           financial.grossSavings25YearsRangeAmd,
           locale
         ),
-    budgetMin: storagePriceUnavailable ? null : asNumber(estimate.rangeAmd?.p25),
-    budgetMid: storagePriceUnavailable ? null : asNumber(estimate.primaryAmd),
-    budgetMax: storagePriceUnavailable ? null : asNumber(estimate.rangeAmd?.p75),
+    budgetMin: estimate.available === false ? null : asNumber(estimate.rangeAmd?.p25),
+    budgetMid: estimate.available === false ? null : asNumber(estimate.primaryAmd),
+    budgetMax: estimate.available === false ? null : asNumber(estimate.rangeAmd?.p75),
     storagePriceUnavailable,
     monthlyGeneration: scenario.generation?.monthlyKwh ?? [],
     monthlyReference: referencePotential?.monthlyYieldKwhPerKwp ?? [],
@@ -1025,12 +1064,11 @@ export const createCalculatorPdfReportHtml = ({
     // source that produced this result, not the pre-check's state.
     hasPvgis: analysis.production?.source?.provider === 'PVGIS',
     hasTariff:
+      asNumber(tariff.effectiveRateAmdPerKwh) !== null ||
       asNumber(tariff.rateAmdPerKwh) !== null ||
       (asNumber(tariff.minRateAmdPerKwh) !== null && asNumber(tariff.maxRateAmdPerKwh) !== null),
     hasEquipment: equipment.module !== copy.unavailable || equipment.inverter !== copy.unavailable,
-    hasPricebook:
-      !storagePriceUnavailable &&
-      Boolean(estimate.available || asNumber(estimate.primaryAmd) !== null)
+    hasPricebook: Boolean(estimate.available || asNumber(estimate.primaryAmd) !== null)
   };
 
   const titleSlug = new Date().toISOString().slice(0, 10);
@@ -1061,6 +1099,9 @@ export const openCalculatorPdfReport = (options) => {
   reportWindow.document.write(reportHtml);
   reportWindow.document.close();
   reportWindow.focus();
-  window.setTimeout(() => reportWindow.print(), 200);
+  const printReport = () => {
+    if (!reportWindow.closed) reportWindow.print();
+  };
+  Promise.resolve(reportWindow.document.fonts?.ready).then(printReport, printReport);
   return true;
 };

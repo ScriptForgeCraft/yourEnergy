@@ -41,6 +41,14 @@ const normalizeConsumptionState = (value) => {
 
 const normalizeCompleteState = (value = {}) => {
   const state = { ...emptyState(), ...(cloneSafe(value) ?? {}) };
+  if (state.professionalProfile) {
+    const consumption = normalizeConsumptionState(state.professionalProfile.consumption);
+    const financialRate = normalizeFinancialRate(
+      state.professionalProfile.financialRate,
+      consumption
+    );
+    state.professionalProfile = consumption ? { consumption, financialRate } : null;
+  }
   state.consumption = normalizeConsumptionState(state.consumption);
   state.financialRate = normalizeFinancialRate(state.financialRate, state.consumption);
   delete state.financialTariffMode;
@@ -56,6 +64,7 @@ const emptyState = () => ({
   currentStep: 0,
   regionId: null,
   consumption: null,
+  professionalProfile: null,
   financialRate: createStandardFinancialRate(),
   property: null,
   roof: null,

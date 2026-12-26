@@ -389,6 +389,17 @@ const copy = {
         areaRequired: 'Մուտքագրեք օգտագործելի տանիքի մակերեսը մ²-ով։',
         orientationRequired: 'Ընտրեք տանիքի ուղղվածությունը։',
         tiltRequired: 'Մուտքագրեք տանիքի թեքության անկյունը 0°-ից 90°։',
+        panelTiltInvalid:
+          'Նշեք վահանակների թեքությունը 0°-ից 90° կամ թողեք դաշտը դատարկ՝ ավտոմատ ընտրության համար։',
+        panelAzimuthInvalid:
+          'Նշեք վահանակների ազիմուտը 0°-ից մինչև 360° (առանց 360°-ի) կամ թողեք դաշտը դատարկ։',
+        noPanelFits:
+          'Ըստ հաշվարկի՝ այս մակերեսին ոչ մի վահանակ չի տեղավորվում։ Ստուգեք մակերեսը և տեղադրման եղանակը։',
+        solarUnavailable:
+          'Տանիքի հաշվարկի համար անհրաժեշտ PVGIS տվյալներն այժմ հասանելի չեն։ Ձեր տվյալները պահպանված են։ Կրկին փորձեք կամ ընտրեք արագ գնահատում ըստ մարզի։',
+        quickEstimate: 'Արագ գնահատում ըստ մարզի',
+        retryAnalysis: 'Կրկնել հաշվարկը',
+        measuredNote: 'Նշեք տանիքի մեկ հատվածի իրական մակերեսը՝ չափված թեքության երկայնքով։',
         analysisFailed:
           'Հաշվարկն այժմ չհաջողվեց։ Ձեր տվյալները պահպանված են․ ստուգեք կապը և կրկին փորձեք։'
       }
@@ -515,7 +526,7 @@ const copy = {
     solarOnlyPayback: 'Окупаемость только солнечной системы',
     solarOnlyTwentyFiveYears: '25-летний эффект только солнечной системы',
     storagePriceUnavailableCopy:
-      'Стоимость батареи и гибридной системы не входит в текущий прайсбук. Цифры выше относятся только к солнечной системе; для бюджета и окупаемости полного решения требуется подбор батареи.',
+      'В расчёте учтена только солнечная система. Стоимость и окупаемость решения с аккумулятором инженер уточнит после подбора оборудования.',
     inverterRecommendationTitle: 'Рекомендуемый инвертор',
     inverterRecommendationCopy:
       'Выбран для рассчитанной PV DC-мощности. Окончательную совместимость строк, MPPT и сети подтверждает инженер.',
@@ -786,6 +797,18 @@ const copy = {
         areaRequired: 'Введите полезную площадь крыши в м².',
         orientationRequired: 'Выберите ориентацию крыши.',
         tiltRequired: 'Введите угол наклона крыши от 0° до 90°.',
+        panelTiltInvalid:
+          'Введите наклон панелей от 0° до 90° или оставьте поле пустым для автоматического подбора.',
+        panelAzimuthInvalid:
+          'Введите азимут панелей от 0° до 360°, не включая 360°, или оставьте поле пустым.',
+        noPanelFits:
+          'По расчёту здесь не помещается ни одна панель. Проверьте площадь и способ установки.',
+        solarUnavailable:
+          'Сервис PVGIS временно не вернул данные для вашей крыши. Введённые значения сохранены. Повторите расчёт или получите быструю оценку по региону.',
+        quickEstimate: 'Быстрая оценка по региону',
+        retryAnalysis: 'Повторить расчёт',
+        measuredNote:
+          'Укажите площадь одного участка крыши по его поверхности. Для ската используйте длину вдоль наклона.',
         analysisFailed:
           'Сейчас не удалось выполнить расчёт. Ваши данные сохранены — проверьте соединение и повторите попытку.'
       }
@@ -1183,6 +1206,17 @@ const copy = {
         areaRequired: 'Enter the usable roof area in m².',
         orientationRequired: 'Select the roof orientation.',
         tiltRequired: 'Enter a roof tilt from 0° to 90°.',
+        panelTiltInvalid:
+          'Enter a panel tilt from 0° to 90° or leave it blank for automatic selection.',
+        panelAzimuthInvalid:
+          'Enter a panel azimuth of at least 0° and less than 360° or leave it blank.',
+        noPanelFits: 'No panel fits the estimated space. Check the roof area and mounting method.',
+        solarUnavailable:
+          'PVGIS could not return solar data for your roof. Your entries are saved. Try again or get a quick estimate for your region.',
+        quickEstimate: 'Quick estimate by region',
+        retryAnalysis: 'Try again',
+        measuredNote:
+          'Enter the surface area of one roof section. For a sloped roof, measure along the slope.',
         analysisFailed:
           "We couldn't calculate the result right now. Your entries are saved — check the connection and try again."
       }

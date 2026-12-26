@@ -36,6 +36,7 @@ export const formatTariffProvenance = ({
   tariff,
   strings = {},
   rate,
+  locale,
   formatRate = numericText
 } = {}) => {
   const sourceType = tariff?.sourceType ?? tariff?.tariffSource;
@@ -46,7 +47,10 @@ export const formatTariffProvenance = ({
     sourceType === 'actual-day-night' || tariff?.accuracy === 'actual-day-night';
   const effectiveTariff =
     rate === null || rate === undefined ? tariff : { ...tariff, effectiveRateAmdPerKwh: rate };
-  const rateText = formatTariffRate({ tariff: effectiveTariff, formatRate });
+  const rateText = formatTariffRate({
+    tariff: effectiveTariff,
+    formatRate: isUser && locale ? (value) => formatTariffInput(value, locale) : formatRate
+  });
   if (!rateText) return strings.noTariff ?? '';
   const label = isBillDerived
     ? (strings.billDerivedRate ?? 'Average cost from your bill')
@@ -58,3 +62,8 @@ export const formatTariffProvenance = ({
   const bracket = isUser || isBillDerived ? '' : formatTariffBracket({ tariff, strings });
   return [label, bracket, rateText].filter(Boolean).join(' · ');
 };
+
+// Input values must survive a blur or a mode switch without the grouping or
+// rounding used for read-only tariff labels.
+export const formatTariffInput = (value, locale) =>
+  new Intl.NumberFormat(locale, { useGrouping: false, maximumSignificantDigits: 17 }).format(value);

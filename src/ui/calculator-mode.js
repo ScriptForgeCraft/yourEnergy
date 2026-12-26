@@ -92,9 +92,9 @@ export const initCalculatorMode = async ({ config = {} } = {}) => {
 
   const initializeQuick = async (render, epoch, { replace = false } = {}) => {
     if (!isCurrentRender(epoch)) return;
-    if (replace) stage.innerHTML = quickMarkup;
     const { initQuickCalculator } = await import('./quick-calculator.js');
     if (!isCurrentRender(epoch)) return;
+    if (replace) stage.innerHTML = quickMarkup;
     currentInstance = initQuickCalculator({ config });
     bindModeControls(render);
   };
@@ -149,9 +149,9 @@ export const initCalculatorMode = async ({ config = {} } = {}) => {
         import('../styles/calculator/professional.css')
       ]);
       if (!isCurrentRender(epoch)) return;
-      stage.innerHTML = `${markup.main}${markup.passport}`;
       const { initCalculatorWizard } = await import('./calculator-wizard.js');
       if (!isCurrentRender(epoch)) return;
+      stage.innerHTML = `${markup.main}${markup.passport}`;
       currentInstance = initCalculatorWizard({ config });
       bindModeControls(render);
     } catch {

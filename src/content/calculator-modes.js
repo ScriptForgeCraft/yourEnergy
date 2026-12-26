@@ -269,7 +269,9 @@ const common = {
         overviewTitle: 'Ձեր տան արևային կայանը՝',
         overviewCopy: 'Հաշվարկը հիմնված է Ձեր տեղադրության, տանիքի և սպառման տվյալների վրա։',
         editData: 'Փոխել տվյալները',
-        roofStatus: 'Տանիքը հարմար է ընտրված համակարգի համար',
+        roofStatus: 'Ըստ նախնական հաշվարկի՝ վահանակները տեղավորվում են նշված մակերեսում։',
+        roofReview:
+          'Թեք տանիքի վրա հենակներով շարքերի համար անհրաժեշտ է ինժեների հաշվարկ։ Եթե վահանակները տեղադրվելու են տանիքի հարթությամբ, ընտրեք այդ եղանակը։',
         equipmentTitle: 'Առաջարկվող սարքավորումներ',
         equipmentCopy: 'Նախնական ընտրություն․ վերջնական համատեղելիությունը կհաստատի ինժեները։',
         roofTitle: 'Տանիքի համապատասխանություն',
@@ -596,7 +598,9 @@ const common = {
         overviewTitle: 'Станция для дома',
         overviewCopy: 'Расчёт основан на данных о местоположении, крыше и потреблении.',
         editData: 'Изменить данные',
-        roofStatus: 'Крыша подходит для выбранной системы',
+        roofStatus: 'По предварительной оценке панели помещаются на указанной площади.',
+        roofReview:
+          'Ряды на опорах на наклонной крыше требуют расчёта инженера. Если панели будут установлены вдоль ската, выберите «По плоскости крыши».',
         equipmentTitle: 'Рекомендуемое оборудование',
         equipmentCopy: 'Предварительный подбор. Окончательную совместимость подтвердит инженер.',
         roofTitle: 'Соответствие крыши',
@@ -914,7 +918,9 @@ const common = {
         overviewTitle: 'Home solar system',
         overviewCopy: 'Calculated from your location, roof and consumption inputs.',
         editData: 'Edit details',
-        roofStatus: 'Roof is suitable for the selected system',
+        roofStatus: 'The panels fit the available area in this preliminary estimate.',
+        roofReview:
+          'Rows on supports on a sloped roof require an engineer’s layout. For panels mounted along the slope, choose the roof-plane option.',
         equipmentTitle: 'Recommended equipment',
         equipmentCopy: 'Preliminary selection. Final compatibility is confirmed by an engineer.',
         roofTitle: 'Roof compatibility',

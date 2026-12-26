@@ -1,6 +1,11 @@
 import { round, toPositiveNumberOrNull } from './numbers.js';
 import { PRELIMINARY_ELEVATED_LIMIT_PROFILE_ANGLE_DEGREES } from './calculator-assumptions.js';
 
+// The row-spacing model assumes a level base. A tilted base needs a site
+// layout, so a missing capacity here must never be treated as unlimited area.
+export const needsEngineeredLayout = (roof) =>
+  roof?.mountingMode === 'elevated' && Number(roof.roofTiltDegrees ?? roof.tiltDegrees) > 0;
+
 const usableRoofRatio = (value) => {
   const ratio = toPositiveNumberOrNull(value);
   return ratio !== null && ratio <= 1 ? ratio : null;
@@ -65,7 +70,11 @@ export const calculatePreliminaryRoofCapacity = ({
   // area is equivalent only for a level roof; a sloped base plane needs an
   // engineered layout model and intentionally has no numeric panel limit.
   const roofTilt = Number(roofTiltDegrees);
-  if (mountingMode === 'elevated' && (!Number.isFinite(roofTilt) || roofTilt > 0)) return null;
+  if (
+    mountingMode === 'elevated' &&
+    (!Number.isFinite(roofTilt) || needsEngineeredLayout({ mountingMode, roofTiltDegrees }))
+  )
+    return null;
   const roofArea =
     mountingMode === 'elevated'
       ? areaMethod === 'map-projected'

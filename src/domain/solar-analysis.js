@@ -23,7 +23,7 @@ import { recommendStorage } from './storage-recommendation.js';
 import { recommendMountingHardware } from './mounting-recommendation.js';
 import { buildEquipmentRecommendation } from './equipment-recommendation.js';
 import { buildCalculationBasis } from './calculation-provenance.js';
-import { calculatePreliminaryRoofCapacity } from './roof-capacity.js';
+import { calculatePreliminaryRoofCapacity, needsEngineeredLayout } from './roof-capacity.js';
 import { ANALYSIS_SCHEMA_VERSION } from './analysis-version.js';
 import { PRELIMINARY_MAX_MAP_PROJECTED_ROOF_TILT_DEGREES } from './calculator-assumptions.js';
 
@@ -842,7 +842,12 @@ export const buildSolarAnalysis = (input = {}) => {
     input.surplusCompensationSelection ??
     selectEffectiveSurplusCompensation(input.surplusCompensationDataset, input.effectiveDate);
   const production = normalizeProduction(input.production);
-  const scenarios = normalizeScenarioTargets(input.scenarioTargets).map((scenario) =>
+  // Keep the provider yield and mounting information available to engineers,
+  // but issue no system sizing or prices without a supported roof model.
+  const targets = needsEngineeredLayout(roof)
+    ? []
+    : normalizeScenarioTargets(input.scenarioTargets);
+  const scenarios = targets.map((scenario) =>
     calculateSolarScenario({
       ...scenario,
       consumption,
@@ -1047,11 +1052,7 @@ export const buildSolarAnalysis = (input = {}) => {
   const limitations = Array.isArray(input.limitations)
     ? input.limitations.filter((limitation) => typeof limitation === 'string' && limitation)
     : [];
-  if (
-    roof.mountingMode === 'elevated' &&
-    roof.roofTiltDegrees !== null &&
-    roof.roofTiltDegrees > 0
-  ) {
+  if (needsEngineeredLayout(roof)) {
     limitations.push('ELEVATED_ON_SLOPED_ROOF_REQUIRES_ENGINEERING_LAYOUT');
   }
   const calculationBasis = buildCalculationBasis({

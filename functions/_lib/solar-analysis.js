@@ -183,7 +183,7 @@ export const buildP0SolarAnalysis = ({
     at: effectiveDate
   });
 
-  return buildSolarAnalysis({
+  const analysis = buildSolarAnalysis({
     property: confirmedProperty(body, validatedInput),
     // Retain the already validated bill estimate so a discontinuity fallback
     // cannot be re-divided into a different bracket downstream.
@@ -248,4 +248,8 @@ export const buildP0SolarAnalysis = ({
         : ['USER_MEASURED_ROOF_PLANE_AREA'])
     ]
   });
+  if (analysis.selectedScenario?.system?.maximumPanelCount === 0) {
+    throw new ApiError('ROOF_NO_PANEL_FITS');
+  }
+  return analysis;
 };

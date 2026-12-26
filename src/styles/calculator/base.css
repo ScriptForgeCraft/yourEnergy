@@ -1083,8 +1083,8 @@
   box-shadow: var(--shadow-sm);
 }
 
-.quick-calculator .button:hover,
-.wizard .button:not(.button--outline):hover {
+.quick-calculator .button:not(:disabled):hover,
+.wizard .button:not(.button--outline):not(:disabled):hover {
   background: linear-gradient(135deg, #ffe171, #ffc510);
 }
 
@@ -1339,5 +1339,30 @@
   .quick-calculator__form,
   .quick-result {
     min-width: 0;
+  }
+}
+
+.calculator-page--professional
+  :is(.professional-roof-methods, .consumption-inputs > fieldset, .tariff-mode-options)
+  label:has(input:focus-visible),
+.calculator-page--professional
+  :is([data-map-layer], [data-wizard-nav], .chart-unit-toggle button):focus-visible {
+  outline: 2px solid #0a5e62;
+  outline-offset: 3px;
+}
+.calculator-page--professional [data-map-layer]:focus-visible {
+  outline-offset: -3px;
+}
+.calculator-page--professional :is(button, summary, input, select, a) {
+  scroll-margin-block: 6rem 2rem;
+}
+@media (hover: hover) {
+  .calculator-page--professional [data-wizard-nav]:enabled:not([aria-current]):hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .calculator-page--professional .chart-unit-toggle button:enabled:not(.is-active):hover {
+    color: var(--color-ink);
+    background: #fff3c5;
   }
 }

@@ -1,3 +1,4 @@
+import { showArrayPreview } from './calculator/array-preview.js';
 import { validPhone as validLeadPhone } from '../domain/phone.js';
 import { ProductApiClient, ProductApiError } from '../services/api-client.js';
 import { getCalculatorInputNumber } from '../domain/calculator-inputs.js';
@@ -17,7 +18,7 @@ import { formatConsumerCommercialRange } from './commercial-range.js';
 import { createAsyncRequestLifecycle } from './async-request-lifecycle.js';
 import { createCalculatorSession } from './calculator-session.js';
 import { createQuickAnalysisIdentity } from './quick-analysis-identity.js';
-import { formatTariffBracket, formatTariffRate } from './tariff-provenance.js';
+import { formatTariffBracket, formatTariffRate, formatTariffInput } from './tariff-provenance.js';
 
 const monthlyUsage = (value) => getCalculatorInputNumber(value, 'averageMonthlyConsumptionKwh');
 const monthlyBill = (value) => getCalculatorInputNumber(value, 'averageMonthlyBillAmd');
@@ -368,6 +369,15 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
   if (saved.regionId) region.value = saved.regionId;
   let restoredFinancialRate = saved.financialRate ?? createStandardFinancialRate();
   const savedMode = saved.consumption?.mode;
+  // Quick can display an average, but cannot reconstruct twelve readings or
+  // the day/night split. Preserve those until the visitor edits consumption.
+  let professionalProfile = saved.professionalProfile ?? null;
+  if (
+    savedMode === 'monthly' ||
+    restoredFinancialRate.mode === FINANCIAL_RATE_MODES.ACTUAL_DAY_NIGHT
+  ) {
+    professionalProfile = { consumption: saved.consumption, financialRate: restoredFinancialRate };
+  }
   if (savedMode === 'usage') {
     root.querySelector('input[name="quick-consumption-mode"][value="usage"]').checked = true;
     usage.value = saved.consumption.averageMonthlyKwh ?? '';
@@ -383,17 +393,15 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     usage.value =
       saved.consumption.monthlyKwh.reduce((total, value) => total + Number(value), 0) / 12;
     restoredFinancialRate = createStandardFinancialRate();
-    session.write({
-      consumption: { mode: 'usage', averageMonthlyKwh: Number(usage.value) },
-      financialRate: restoredFinancialRate
-    });
   }
   if (restoredFinancialRate.mode === FINANCIAL_RATE_MODES.ACTUAL_DAY_NIGHT) {
     restoredFinancialRate = createStandardFinancialRate();
-    session.write({ financialRate: restoredFinancialRate });
   }
   if (restoredFinancialRate.mode === FINANCIAL_RATE_MODES.CUSTOM_EFFECTIVE && effectiveRateInput) {
-    effectiveRateInput.value = formatRateNumber(restoredFinancialRate.effectiveRateAmdPerKwh);
+    effectiveRateInput.value = formatTariffInput(
+      restoredFinancialRate.effectiveRateAmdPerKwh,
+      locale
+    );
   }
   const mode = () =>
     root.querySelector('input[name="quick-consumption-mode"]:checked')?.value ?? 'bill';
@@ -479,9 +487,16 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     }
     return createStandardFinancialRate({ explicit: financialSelectionExplicit });
   };
-  const persistSharedInputs = () => {
+  const persistSharedInputs = ({ regionOnly = false } = {}) => {
+    if (!regionOnly) professionalProfile = null;
+    const nextRegion = region.value || null;
+    const changedRegion = shouldClearRefinementForRegion(session.read().regionId, nextRegion);
     session.write({
-      regionId: region.value || null,
+      regionId: nextRegion,
+      ...(changedRegion
+        ? { property: null, roof: null, sitePotential: null, addressNote: '', currentStep: 0 }
+        : {}),
+      professionalProfile,
       consumption: currentConsumption(),
       financialRate: activeFinancialRate()
     });
@@ -524,7 +539,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
       customComparison.textContent = visible
         ? interpolate(copy.customBillComparison, {
             derived: formatRateNumber(derivedRate),
-            custom: formatRateNumber(customRate)
+            custom: formatTariffInput(customRate, locale)
           })
         : '';
     }
@@ -556,7 +571,9 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     }
     if (selectedMode === FINANCIAL_RATE_MODES.CUSTOM_EFFECTIVE) {
       tariffSummary.textContent =
-        customRate === null ? '' : `${formatRateNumber(customRate)} AMD/${copy.energyUnit}`;
+        customRate === null
+          ? ''
+          : `${formatTariffInput(customRate, locale)} AMD/${copy.energyUnit}`;
       return;
     }
     const consumptionKwh = currentConsumptionKwh();
@@ -754,6 +771,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
       );
     }
     resultValues.replaceChildren(values, ...(chart ? [chart] : []));
+    showArrayPreview(resultActions, { system: scenario.system, regional: true, locale });
     resultValues.hidden = false;
     resultActions.hidden = false;
     setResultState('complete');
@@ -793,7 +811,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
         }
       }
       updateTariffDisplay();
-      persistSharedInputs();
+      persistSharedInputs({ regionOnly: control === region });
       clearAnalysis();
       syncSubmitAvailability();
     })
@@ -817,10 +835,10 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
   });
   effectiveRateInput?.addEventListener('blur', () => {
     const rate = effectiveRate(effectiveRateInput.value);
-    if (rate !== null) effectiveRateInput.value = formatRateNumber(rate);
+    if (rate !== null) effectiveRateInput.value = formatTariffInput(rate, locale);
   });
   region.addEventListener('change', () => {
-    persistSharedInputs();
+    persistSharedInputs({ regionOnly: true });
     clearAnalysis();
     syncSubmitAvailability();
   });
@@ -910,6 +928,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     });
     session.write({
       ...current.state,
+      professionalProfile,
       ...(changedRegion ? { property: null, roof: null, sitePotential: null } : {}),
       quickAnalysis: null,
       quickAnalysisStatus: 'loading',

@@ -172,8 +172,8 @@
             <div class='wizard-map-wrap wizard-map-wrap--location' data-location-map-wrap hidden>
               <div class='property-map wizard-map' data-property-map data-mode='location'></div>
               <div class='wizard-map__layers' role='group' aria-label='{{wizard.ui.location.map}}'><button
-                  class='is-active' type='button' data-map-layer='map'>{{wizard.ui.location.map}}</button><button
-                  type='button' data-map-layer='satellite'>{{wizard.ui.location.satellite}}</button></div> 
+                  aria-pressed='false' type='button' data-map-layer='map'>{{wizard.ui.location.map}}</button><button
+                  type='button' class='is-active' aria-pressed='true' data-map-layer='satellite'>{{wizard.ui.location.satellite}}</button></div>
             </div>
           </section>
 
@@ -274,11 +274,12 @@
                   <span class='consumption-estimate__badge'>{{wizard.ui.estimateBadge}}</span>
                 </div>
               </div>
+              <p class='professional-input-error' id='consumption-issue' data-consumption-issue role='status' hidden></p>
               <div class='flow-actions professional-consumption-actions'><button class='button button--outline'
                   type='button' data-wizard-back='0'><svg aria-hidden='true'>
                     <use href='/icons.svg#arrow-left'></use>
                   </svg>{{wizard.back}}</button><button class='button' type='button'
-                  data-consumption-continue disabled>{{wizard.next}}: {{product.roof.title}}<svg aria-hidden='true'>
+                  aria-describedby='consumption-issue' data-consumption-continue disabled>{{wizard.next}}: {{product.roof.title}}<svg aria-hidden='true'>
                     <use href='/icons.svg#arrow-right'></use>
                   </svg></button></div>
             </div>
@@ -385,11 +386,7 @@
                       <option value='custom'>{{product.roof.orientationOptions.custom}}</option>
                     </select></label><div class='professional-field'><div class='professional-field__heading'><label for='roof-tilt'>{{product.roof.tiltLabel}}</label><span class='professional-info-control'><button class='professional-info-button' type='button' data-roof-info-toggle aria-label='{{product.roof.tiltInfoLabel}}' aria-expanded='false' aria-controls='roof-tilt-help'><svg aria-hidden='true'><use href='/icons.svg#info'></use></svg></button><div class='professional-field-help' id='roof-tilt-help' data-roof-info-popover role='dialog' aria-label='{{product.roof.tiltInfoLabel}}' tabindex='-1' hidden><p>{{product.roof.tiltHelp}}</p></div></span></div><div class='input-with-unit'><input id='roof-tilt' name='tilt' type='text'
                         inputmode='decimal' autocomplete='off' data-roof-tilt /><span>°</span></div>
-                  </div></div><section class='professional-array-geometry' data-array-geometry hidden aria-labelledby='array-engineering-parameters'><h4 id='array-engineering-parameters'>{{wizard.engineeringParameters}}</h4><div class='wizard-form-grid'><div class='professional-field'><div class='professional-field__heading'><label for='array-tilt'>{{product.roof.arrayTiltLabel}}</label><span class='professional-info-control'><button class='professional-info-button' type='button' data-roof-info-toggle aria-label='{{product.roof.arrayTiltInfoLabel}}' aria-expanded='false' aria-controls='array-tilt-help'><svg aria-hidden='true'><use href='/icons.svg#info'></use></svg></button><div class='professional-field-help' id='array-tilt-help' data-roof-info-popover role='dialog' aria-label='{{product.roof.arrayTiltInfoLabel}}' tabindex='-1' hidden><p>{{product.roof.arrayTiltHelp}}</p></div></span></div><div class='input-with-unit'><input id='array-tilt' name='array-tilt' type='text'
-                        inputmode='decimal' autocomplete='off' data-array-tilt /><span>°</span></div>
-                  </div><div class='professional-field'><div class='professional-field__heading'><label for='array-azimuth'>{{product.roof.arrayAzimuthLabel}}</label><span class='professional-info-control'><button class='professional-info-button' type='button' data-roof-info-toggle aria-label='{{product.roof.arrayAzimuthInfoLabel}}' aria-expanded='false' aria-controls='array-azimuth-help'><svg aria-hidden='true'><use href='/icons.svg#info'></use></svg></button><div class='professional-field-help' id='array-azimuth-help' data-roof-info-popover role='dialog' aria-label='{{product.roof.arrayAzimuthInfoLabel}}' tabindex='-1' hidden><p>{{product.roof.arrayAzimuthHelp}}</p></div></span></div><div class='input-with-unit'><input id='array-azimuth' name='array-azimuth' type='text'
-                        inputmode='decimal' autocomplete='off' data-array-azimuth /><span>°</span></div>
-                  </div></div></section><section class='professional-roof-capacity' data-roof-capacity-preview hidden aria-live='polite'><strong>{{wizard.roofCapacityTitle}}</strong><dl><div><dt>{{wizard.roofAreaForSizing}}</dt><dd data-roof-capacity-area>—</dd></div><div><dt data-roof-capacity-usable-label>{{wizard.preliminaryUsableRoofArea}}</dt><dd data-roof-capacity-usable>—</dd></div><div><dt>{{wizard.maximumPanelsForRoof}}</dt><dd data-roof-capacity-panels>—</dd></div></dl><p data-roof-capacity-panel></p><p data-roof-capacity-system></p><small data-roof-capacity-assumption></small></section><section class='roof-reference-comparison' data-roof-reference-comparison hidden aria-live='polite'><h4>{{wizard.roofReferenceComparison}}</h4><dl><div><dt>{{wizard.actualRoof}}</dt><dd data-roof-reference-actual>—</dd></div><div><dt>{{wizard.pvgisReference}}</dt><dd data-roof-reference-pvgis>—</dd></div></dl><p>{{wizard.roofReferenceHelp}}</p></section><label
+                  </div></div><label
                   data-roof-orientation-custom hidden>{{product.roof.customOrientationLabel}}<input
                     id='roof-orientation-custom' name='custom-orientation' type='text' inputmode='decimal' autocomplete='off'
                     data-roof-orientation-custom-input /></label><label
@@ -397,30 +394,40 @@
                     <option value='roof-parallel'>{{product.roof.mountingModes.roofParallel}}</option>
                     <option value='elevated'>{{product.roof.mountingModes.elevated}}</option>
                   </select><small id='roof-mounting-mode-help' data-roof-mounting-mode-help>{{product.roof.mountingModes.roofParallelHelp}}</small></label>
+                <section class='professional-array-geometry' data-array-geometry hidden aria-labelledby='array-engineering-parameters'><h4 id='array-engineering-parameters'>{{wizard.engineeringParameters}}</h4><div class='wizard-form-grid'><div class='professional-field'><div class='professional-field__heading'><label for='array-tilt'>{{product.roof.arrayTiltLabel}}</label><span class='professional-info-control'><button class='professional-info-button' type='button' data-roof-info-toggle aria-label='{{product.roof.arrayTiltInfoLabel}}' aria-expanded='false' aria-controls='array-tilt-help'><svg aria-hidden='true'><use href='/icons.svg#info'></use></svg></button><div class='professional-field-help' id='array-tilt-help' data-roof-info-popover role='dialog' aria-label='{{product.roof.arrayTiltInfoLabel}}' tabindex='-1' hidden><p>{{product.roof.arrayTiltHelp}}</p></div></span></div><div class='input-with-unit'><input id='array-tilt' name='array-tilt' type='text'
+                        inputmode='decimal' autocomplete='off' data-array-tilt /><span>°</span></div>
+                  </div><div class='professional-field'><div class='professional-field__heading'><label for='array-azimuth'>{{product.roof.arrayAzimuthLabel}}</label><span class='professional-info-control'><button class='professional-info-button' type='button' data-roof-info-toggle aria-label='{{product.roof.arrayAzimuthInfoLabel}}' aria-expanded='false' aria-controls='array-azimuth-help'><svg aria-hidden='true'><use href='/icons.svg#info'></use></svg></button><div class='professional-field-help' id='array-azimuth-help' data-roof-info-popover role='dialog' aria-label='{{product.roof.arrayAzimuthInfoLabel}}' tabindex='-1' hidden><p>{{product.roof.arrayAzimuthHelp}}</p></div></span></div><div class='input-with-unit'><input id='array-azimuth' name='array-azimuth' type='text'
+                        inputmode='decimal' autocomplete='off' data-array-azimuth /><span>°</span></div>
+                  </div></div></section>
+                <section class='professional-roof-capacity' data-roof-capacity-preview hidden aria-live='polite'><strong>{{wizard.roofCapacityTitle}}</strong><dl><div><dt>{{wizard.roofAreaForSizing}}</dt><dd data-roof-capacity-area>—</dd></div><div><dt data-roof-capacity-usable-label>{{wizard.preliminaryUsableRoofArea}}</dt><dd data-roof-capacity-usable>—</dd></div><div><dt>{{wizard.maximumPanelsForRoof}}</dt><dd data-roof-capacity-panels>—</dd></div></dl><p data-roof-capacity-panel></p><p data-roof-capacity-system></p><small data-roof-capacity-assumption></small></section><section class='roof-reference-comparison' data-roof-reference-comparison hidden aria-live='polite'><h4>{{wizard.roofReferenceComparison}}</h4><dl><div><dt>{{wizard.actualRoof}}</dt><dd data-roof-reference-actual>—</dd></div><div><dt>{{wizard.pvgisReference}}</dt><dd data-roof-reference-pvgis>—</dd></div></dl><p>{{wizard.roofReferenceHelp}}</p></section>
                 <section class='professional-additional-preferences' aria-labelledby='additional-system-preferences'>
                   <h3 id='additional-system-preferences'>{{wizard.additionalSystemPreferences}}</h3>
                   <label class='professional-storage-request'><input id='storage-required' name='storage-required' type='checkbox' autocomplete='off' data-storage-required /><span>{{wizard.storageRequestLabel}}</span><small>{{wizard.storageRequestHelp}}</small></label>
                 </section>
               </section>
  
+              <div class='professional-analysis-error' data-analysis-error hidden>
+                <p role='alert' data-analysis-message></p>
+                <a href='{{calculatorHref}}' data-calculator-mode='quick'>{{wizard.ui.roof.quickEstimate}}</a>
+              </div>
               <div class='flow-actions professional-roof-actions'><button class='button button--outline' type='button'
                   data-wizard-back='1'><svg aria-hidden='true'>
                     <use href='/icons.svg#arrow-left'></use>
                   </svg>{{wizard.back}}</button><button class='button' type='button'
-                  data-run-analysis>{{wizard.calculate}}<svg aria-hidden='true'>
+                  data-run-analysis><span data-analysis-label>{{wizard.calculate}}</span><svg aria-hidden='true'>
                     <use href='/icons.svg#arrow-right'></use>
                   </svg></button></div>
             </div>
             <div class='wizard-map-wrap professional-roof-map'>
               <div data-roof-map-host></div>
               <div class='professional-roof-map__layers' role='group' aria-label='{{wizard.ui.roof.map}}'><button
-                  type='button' class='is-active' aria-label='{{wizard.ui.roof.map}}'><svg aria-hidden='true'>
+                  type='button' aria-pressed='false' data-map-layer='map' aria-label='{{wizard.ui.roof.map}}'><svg aria-hidden='true'>
                     <use href='/icons.svg#map-pin'></use>
                   </svg><span>{{wizard.ui.roof.map}}</span></button><button type='button'
-                  aria-label='{{wizard.ui.roof.satellite}}'><svg aria-hidden='true'>
+                  class='is-active' aria-pressed='true' data-map-layer='satellite' aria-label='{{wizard.ui.roof.satellite}}'><svg aria-hidden='true'>
                     <use href='/icons.svg#satellite'></use>
                   </svg><span>{{wizard.ui.roof.satellite}}</span></button></div>
-              <details class='professional-roof-map__analysis'>
+              <details class='professional-roof-map__analysis' name='roof-map-panel'>
                 <summary aria-label='{{wizard.ui.roof.analysis}}' title='{{wizard.ui.roof.analysis}}'><svg aria-hidden='true'>
                     <use href='/icons.svg#faq-home'></use>
                   </svg><strong>{{wizard.ui.roof.analysis}}</strong><svg class='professional-roof-map__analysis-arrow' aria-hidden='true'>
@@ -447,7 +454,7 @@
                   </div>
                 </div>
               </details>
-              <details class='professional-roof-map__tools'>
+              <details class='professional-roof-map__tools' name='roof-map-panel'>
                 <summary aria-label='{{wizard.ui.roof.outlineSettings}}' title='{{wizard.ui.roof.outlineSettings}}'><svg aria-hidden='true'>
                     <use href='/icons.svg#faq-settings'></use>
                   </svg><strong>{{wizard.ui.roof.outlineSettings}}</strong><svg class='professional-roof-map__tools-arrow' aria-hidden='true'>

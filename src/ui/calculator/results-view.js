@@ -1,3 +1,5 @@
+import { showArrayPreview } from './array-preview.js';
+import { consumptionBreakdown } from './energy-balance.js';
 import { calculatePreliminaryRoofCapacity } from '../../domain/roof-capacity.js';
 import { equipmentImageSrcset, equipmentImageUrl } from '../../config/equipment-images.js';
 import { formatTariffProvenance } from '../tariff-provenance.js';
@@ -41,6 +43,7 @@ export const createCalculatorResultsView = ({
   const tariffText = (tariff) =>
     formatTariffProvenance({
       tariff,
+      locale,
       strings: product.consumption ?? {},
       formatRate: (value) => format(value, locale, { maximumFractionDigits: 2 })
     });
@@ -452,10 +455,7 @@ export const createCalculatorResultsView = ({
     const hasUnpricedSurplus =
       number(scenario.energyBalance?.surplusEnergyKwh, 0) > 0 &&
       number(financial.surplusCompensationValueAmd, 0) === null;
-    const remainingGridDemandKwh =
-      annualConsumptionKwh === null || annualGenerationKwh === null
-        ? null
-        : Math.max(annualConsumptionKwh - annualGenerationKwh, 0);
+    const { coveredKwh, remainingKwh: remainingGridDemandKwh } = consumptionBreakdown(scenario);
     resultDashboard.replaceChildren();
     const resultsCopy = wizard.results ?? {};
     const recommendedEquipment = analysis.equipment ?? scenario.system?.equipment;
@@ -531,16 +531,26 @@ export const createCalculatorResultsView = ({
         kind: 'savings'
       })
     );
+    const roofLimited = scenario.limitations?.includes('ROOF_CAPACITY_LIMIT');
+    const requiresLayoutReview =
+      analysis.roof?.mountingMode === 'elevated' &&
+      !Number.isFinite(scenario.system?.maximumPanelCount);
     const roofStatus = element(
       'p',
       'pro-result-hero__roof-status',
-      resultsCopy.roofStatus ?? 'Roof is suitable for the selected system'
+      requiresLayoutReview
+        ? resultsCopy.roofReview
+        : roofLimited
+          ? wizard.roofLimit
+          : (resultsCopy.roofStatus ?? 'Preliminary area check')
     );
-    roofStatus.prepend(resultIcon('check'));
+    if (!requiresLayoutReview && !roofLimited) roofStatus.prepend(resultIcon('check'));
+    else roofStatus.classList.add('is-limited');
     if (resultHeroActions)
       overview.append(overviewHeading, primaryMetrics, resultHeroActions, roofStatus);
     else overview.append(overviewHeading, primaryMetrics, roofStatus);
     resultDashboard.append(overview);
+    showArrayPreview(overview, { system: scenario.system, roof: analysis.roof, locale });
     const commercialEstimate = analysis.commercialEstimate ?? scenario.commercialEstimate;
     const budgetRange = commercialEstimate?.available
       ? `${format(commercialEstimate.rangeAmd?.p25, locale)} – ${format(
@@ -679,7 +689,7 @@ export const createCalculatorResultsView = ({
       breakdown.append(
         dashboardMetric(
           resultsCopy.energy?.solar ?? 'Solar production',
-          annualGenerationKwh === null ? '—' : `${format(annualGenerationKwh, locale)} kWh`
+          coveredKwh === null ? '—' : `${format(coveredKwh, locale)} kWh`
         ),
         dashboardMetric(
           resultsCopy.energy?.grid ?? wizard.remainingGridDemand ?? 'Remaining grid demand',
@@ -746,7 +756,7 @@ export const createCalculatorResultsView = ({
       const icon = element('span', 'pro-result-section-heading__icon');
       icon.append(resultIcon('check'));
       heading.append(icon, element('h3', '', resultsCopy.roofTitle ?? 'Roof compatibility'));
-      const isLimiting = scenario.limitations?.includes('ROOF_CAPACITY_LIMIT');
+      const isLimiting = roofLimited;
       const status = element('div', 'pro-result-roof__status');
       const statusCopy = element('div');
       statusCopy.append(
@@ -795,22 +805,22 @@ export const createCalculatorResultsView = ({
         ),
         dashboardMetric(
           wizard.roofOrientation ?? 'Orientation',
-          `${format(analysis.roof?.orientationDegrees, locale, { maximumFractionDigits: 0 })}°`
+          `${format(analysis.roof?.orientationDegrees, locale, { maximumFractionDigits: 3 })}°`
         ),
         dashboardMetric(
           wizard.roofTilt ?? 'Tilt',
-          `${format(analysis.roof?.roofTiltDegrees ?? analysis.roof?.tiltDegrees, locale, { maximumFractionDigits: 0 })}°`
+          `${format(analysis.roof?.roofTiltDegrees ?? analysis.roof?.tiltDegrees, locale, { maximumFractionDigits: 3 })}°`
         )
       );
       if (analysis.roof?.mountingMode === 'elevated') {
         facts.append(
           dashboardMetric(
             wizard.arrayTilt ?? 'Array tilt',
-            `${format(analysis.roof?.arrayTiltDegrees, locale, { maximumFractionDigits: 0 })}°`
+            `${format(analysis.roof?.arrayTiltDegrees, locale, { maximumFractionDigits: 3 })}°`
           ),
           dashboardMetric(
             wizard.arrayAzimuth ?? 'Array azimuth',
-            `${format(analysis.roof?.arrayAzimuthDegrees, locale, { maximumFractionDigits: 0 })}°`
+            `${format(analysis.roof?.arrayAzimuthDegrees, locale, { maximumFractionDigits: 3 })}°`
           ),
           dashboardMetric(
             wizard.preliminaryGcr ?? 'Preliminary row-density GCR',
@@ -840,7 +850,9 @@ export const createCalculatorResultsView = ({
         whyButton.setAttribute('aria-expanded', String(!expanded));
         explanation.hidden = expanded;
       });
-      roofFit.append(heading, status, values, facts, whyButton, explanation);
+      roofFit.append(heading, status, values, facts);
+      if (scenario.system?.panelCount < roofCapacity.maximumPanelCount)
+        roofFit.append(whyButton, explanation);
       resultDashboard.append(roofFit);
     }
     const mountingHardware = analysis.mountingHardwareRecommendation;
@@ -982,14 +994,14 @@ export const createCalculatorResultsView = ({
     }
     const basis = calculationBasisDetail(analysis.calculationBasis);
     if (basis) resultDashboard.append(basis);
-    if (scenario.limitations?.includes('ROOF_CAPACITY_LIMIT')) {
+    if (roofLimited) {
       const limit = element(
         'p',
         'pro-result-details pro-result-details--warning',
         wizard.roofLimit
       );
       limit.append(
-        ` ${format(scenario.system?.requestedCapacityKwp, locale, { maximumFractionDigits: 2 })} kWp → ${format(scenario.system?.capacityKwp, locale, { maximumFractionDigits: 2 })} kWp; ${format(scenario.system?.maximumPanelCount, locale)} panels.`
+        ` ${format(scenario.system?.requestedCapacityKwp, locale, { maximumFractionDigits: 2 })} kWp → ${format(scenario.system?.capacityKwp, locale, { maximumFractionDigits: 2 })} kWp · ${format(scenario.system?.maximumPanelCount, locale)} ${resultsCopy.panelsUnit ?? 'panels'}.`
       );
       resultDashboard.append(limit);
     }

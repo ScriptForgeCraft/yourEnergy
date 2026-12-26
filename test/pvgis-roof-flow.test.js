@@ -294,6 +294,9 @@ test('an elevated system uses a free-standing PVGIS calculation and retains the 
   assert.equal(analysis.mountingHardwareRecommendation.practicalInclinationDeg, 30);
   assert.ok(analysis.limitations.includes('PVGIS_FREE_STANDING_BENCHMARK_FOR_ELEVATED_MOUNT'));
   assert.ok(analysis.limitations.includes('ELEVATED_ON_SLOPED_ROOF_REQUIRES_ENGINEERING_LAYOUT'));
+  assert.equal(analysis.selectedScenario, null);
+  assert.deepEqual(analysis.scenarios, []);
+  assert.equal(analysis.commercialEstimate, null);
 });
 
 test('PVGIS angle follows roof geometry only for roof-parallel and array geometry for elevated', async () => {
@@ -394,4 +397,17 @@ test('a measured roof-face area works without a map polygon and remains prelimin
   assert.equal(analysis.roof.polygonComplete, false);
   assert.equal(analysis.dataCompleteness.level, 'preliminary');
   assert.ok(analysis.assumptions.includes('USER_MEASURED_ROOF_PLANE_AREA'));
+});
+
+test('a roof that cannot fit one module cannot produce a zero-system offer', async () => {
+  const response = await analysisOnRequest({
+    request: postJson('/analysis', {
+      ...p0Payload,
+      roof: { ...p0Payload.roof, areaMethod: 'measured-plane', planeAreaSqm: 1 }
+    }),
+    env: pvgisEnv(),
+    fetch: async () => Response.json(pvgisGeneration())
+  });
+  assert.equal(response.status, 422);
+  assert.equal((await response.json()).error.code, 'ROOF_NO_PANEL_FITS');
 });

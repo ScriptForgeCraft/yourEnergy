@@ -91,6 +91,11 @@ const ERROR_DEFINITIONS = Object.freeze({
     message: 'This preliminary calculator currently serves locations in Armenia only.',
     retryable: false
   },
+  ROOF_NO_PANEL_FITS: {
+    status: 422,
+    message: 'The estimated usable area cannot accommodate a single panel.',
+    retryable: false
+  },
   ROOF_AREA_REQUIRES_MEASURED_PLANE: {
     status: 422,
     message: 'For a very steep roof, enter a measured roof section area.',

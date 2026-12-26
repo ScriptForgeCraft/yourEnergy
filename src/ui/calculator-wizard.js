@@ -1,3 +1,6 @@
+import { showArrayPreview } from './calculator/array-preview.js';
+import { needsEngineeredLayout } from '../domain/roof-capacity.js';
+import { isWithinArmeniaServiceArea } from '../domain/service-area.js';
 import {
   ANALYSIS_SCHEMA_VERSION,
   calculatePreliminaryRoofCapacity,
@@ -59,20 +62,22 @@ export const getViewportPopoverPosition = ({
   popoverRect,
   viewportWidth,
   viewportHeight,
+  headerBottom = 0,
   gutter = 12
 }) => {
   const safeGutter = Math.max(0, gutter);
   const maximumWidth = Math.max(1, viewportWidth - safeGutter * 2);
   const width = Math.min(Math.max(1, popoverRect.width), maximumWidth);
   const spaceBelow = Math.max(0, viewportHeight - triggerRect.bottom - safeGutter);
-  const spaceAbove = Math.max(0, triggerRect.top - safeGutter);
+  const safeTop = Math.max(0, headerBottom) + safeGutter;
+  const spaceAbove = Math.max(0, triggerRect.top - safeTop);
   const placement = spaceBelow >= spaceAbove ? 'below' : 'above';
   const maximumHeight = Math.max(1, placement === 'below' ? spaceBelow : spaceAbove);
   const height = Math.min(Math.max(1, popoverRect.height), maximumHeight);
   const maximumLeft = Math.max(safeGutter, viewportWidth - safeGutter - width);
   const left = Math.min(maximumLeft, Math.max(safeGutter, triggerRect.right - width));
   const top =
-    placement === 'below' ? triggerRect.bottom : Math.max(safeGutter, triggerRect.top - height);
+    placement === 'below' ? triggerRect.bottom : Math.max(safeTop, triggerRect.top - height);
 
   return { left, top, width, maximumHeight, placement };
 };
@@ -115,6 +120,7 @@ const describeError = (error, product) => {
     PVGIS_CACHE_UNAVAILABLE: product.potential?.unavailable,
     ROOF_AREA_REQUIRES_MEASURED_PLANE: product.status?.roofAreaRequiresMeasured,
     PVGIS_TIMEOUT: product.potential?.unavailable,
+    PVGIS_RESPONSE_INVALID: product.potential?.unavailable,
     PVGIS_UNAVAILABLE: product.potential?.unavailable
   };
   return (
@@ -157,10 +163,16 @@ export const getRoofValidationIssue = (roof = {}) => {
   if (roof.areaMethod === 'measured-plane' && roof.effectiveAreaSqm === null) return 'area';
   if (roof.azimuthDegrees === null) return 'orientation';
   if (roof.tiltDegrees === null) return 'tilt';
+  if (roof.mountingMode === 'elevated') {
+    if (needsEngineeredLayout(roof)) return 'layout';
+    if (roof.invalidArrayTilt) return 'panelTiltInvalid';
+    if (roof.invalidArrayAzimuth) return 'panelAzimuthInvalid';
+  }
   // A valid outline can still have no derived plane area when the entered
   // tilt is too steep for a reliable plan-view conversion. That requires a
   // measured roof-face area, not another instruction to redraw the polygon.
   if (roof.areaMethod === 'map-projected' && roof.effectiveAreaSqm === null) return 'area';
+  if (roof.maximumPanelCount === 0) return 'noPanelFits';
   return null;
 };
 
@@ -338,6 +350,10 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
 
   const session = createCalculatorSession();
   const savedSession = session.read();
+  if (savedSession.professionalProfile) {
+    savedSession.consumption = savedSession.professionalProfile.consumption;
+    savedSession.financialRate = savedSession.professionalProfile.financialRate;
+  }
   // Professional sizing always starts with the calculator-selected catalog
   // module. A legacy session's former customer choice is deliberately ignored.
   const recommendedPanelSystem = getDefaultCalculatorSystem();
@@ -350,11 +366,11 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     planeAreaSqm: number(roofPlaneArea?.value, 0),
     tiltDegrees: number(roofTilt?.value, 0, 90),
     arrayTiltDegrees: number(arrayTilt?.value, 0, 90),
-    arrayAzimuthDegrees: number(arrayAzimuth?.value, 0, 359),
+    arrayAzimuthDegrees: number(arrayAzimuth?.value, 0, 359.9999),
     azimuthDegrees:
       roofOrientation?.value === 'custom'
-        ? number(roofOrientationCustomInput?.value, 0, 359)
-        : number(roofOrientation?.value, 0, 359)
+        ? number(roofOrientationCustomInput?.value, 0, 359.9999)
+        : number(roofOrientation?.value, 0, 359.9999)
   });
   const savedProfessionalIdentity = createProfessionalAnalysisIdentity({
     property: savedSession.property?.coordinates,
@@ -367,6 +383,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     calculationVersion: ANALYSIS_SCHEMA_VERSION
   });
   const restoredAnalysis =
+    !needsEngineeredLayout(savedSession.professionalAnalysis?.roof) &&
     analysisMatchesPanel(savedSession.professionalAnalysis, recommendedPanelSystem) &&
     analysisMatchesStorageRequest(savedSession.professionalAnalysis, savedStorageRequired) &&
     isRestorableProfessionalAnalysis({
@@ -380,6 +397,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       : null;
   const state = createCalculatorWizardState({
     addressNote: savedSession.addressNote ?? '',
+    pendingLocation: savedSession.property?.coordinates ?? null,
     confirmedProperty: savedSession.property?.coordinates ?? null,
     sitePotential: savedSession.sitePotential ?? null,
     potentialStatus: savedSession.sitePotential
@@ -397,6 +415,9 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
   let mapControllerPromise = null;
   let potentialRequest = null;
   let geocodeRequest = null;
+  // Browsers cannot cancel getCurrentPosition. Ignore it once the visitor
+  // changes the address, picks another point or leaves the location step.
+  let locationRevision = 0;
   let addressSearchDebounce = null;
   let analysisRequest = null;
   let lastPotential = null;
@@ -413,6 +434,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     if (!lifecycle.isActive()) return;
     session.write({
       currentStep: state.currentStep,
+      professionalProfile: null,
       addressNote: state.addressNote,
       property: state.confirmedProperty
         ? {
@@ -458,6 +480,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
   };
 
   const stopAddressSearch = () => {
+    locationRevision++;
     geocodeRequest?.abort();
     lifecycle.release(geocodeRequest);
     geocodeRequest = null;
@@ -564,6 +587,17 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     if (!lifecycle.isActive()) return false;
     const target = Math.max(0, Math.min(Number(nextStep), steps.length - 1));
     if (!isStepAccessible(target)) return false;
+    if (analysisRequest && target !== 2 && target !== 3) clearAnalysis();
+    closeRoofInfoPopovers({ restoreFocus: false });
+    closeRoofMapPanels();
+    if (target !== state.currentStep) {
+      if (target !== 0) {
+        clearAddressSearchDebounce();
+        stopAddressSearch();
+      }
+      writeStatus('');
+      if (target !== 1) root.querySelector('.professional-tariff-info')?.removeAttribute('open');
+    }
     state.currentStep = target;
     root.dataset.currentStep = String(target);
     const showingResults = target === 3;
@@ -617,13 +651,29 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     lifecycle.release(potentialRequest);
     potentialRequest = null;
   };
+  const analysisButton = root.querySelector('[data-run-analysis]');
+  const analysisError = root.querySelector('[data-analysis-error]');
+  const analysisLabel = root.querySelector('[data-analysis-label]');
+  const hideAnalysisError = () => {
+    if (analysisError) analysisError.hidden = true;
+    if (analysisLabel) analysisLabel.textContent = wizard.calculate;
+  };
+  const resetAnalysisButton = () => {
+    analysisButton?.removeAttribute('aria-busy');
+    analysisButton?.removeAttribute('disabled');
+  };
   const stopAnalysis = () => {
+    if (!analysisRequest) return;
+    resetAnalysisButton();
+    writeStatus('');
     analysisRequest?.abort();
     lifecycle.release(analysisRequest);
     analysisRequest = null;
   };
   const clearAnalysis = () => {
     stopAnalysis();
+    lastAnalysis = null;
+    hideAnalysisError();
     state.analysis = null;
     state.analysisStatus = WIZARD_STEP_STATUSES.LOCKED;
     state.solarPassport = null;
@@ -641,7 +691,23 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     if (potentialLoading) potentialLoading.textContent = '';
     if (roofReferenceComparison) roofReferenceComparison.hidden = true;
     state.roof = null;
+    // A different property requires a fresh roof measurement.
+    const mapMethod = root.querySelector('[data-roof-area-method][value="map-projected"]');
+    if (mapMethod) mapMethod.checked = true;
+    for (const input of [
+      roofPlaneArea,
+      roofOrientationCustomInput,
+      roofTilt,
+      arrayTilt,
+      arrayAzimuth
+    ]) {
+      if (input) input.value = '';
+    }
+    if (roofOrientation) roofOrientation.value = '';
+    const mounting = root.querySelector('[data-roof-mounting-mode]');
+    if (mounting) mounting.value = 'roof-parallel';
     mapController?.resetRoof();
+    syncRoofControls({ preserveAnalysis: true });
     clearAnalysis();
   };
 
@@ -650,6 +716,19 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     const lat = number(coordinates?.lat, -90, 90);
     const lng = number(coordinates?.lng, -180, 180);
     if (lat === null || lng === null) return false;
+    clearAddressSearchDebounce();
+    stopAddressSearch();
+    clearLocationSearchResults();
+    if (!isWithinArmeniaServiceArea({ latitude: lat, longitude: lng })) {
+      state.pendingLocation = null;
+      state.confirmedProperty = null;
+      mapController?.clearLocation();
+      clearPotentialAndBelow();
+      writeStatus(product.status?.outsideServiceArea, true);
+      updateProgress();
+      return false;
+    }
+    writeStatus('');
     state.pendingLocation = { lat, lng };
     syncLocationCoordinates({ lat, lng });
     clearPotentialAndBelow();
@@ -836,23 +915,27 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       writeStatus(wizard.currentLocationUnavailable ?? '', true);
       return;
     }
+    stopAddressSearch();
+    const revision = locationRevision;
+    const stillCurrent = () =>
+      lifecycle.isActive() && state.currentStep === 0 && revision === locationRevision;
     writeStatus(wizard.currentLocationLoading ?? '');
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        if (!lifecycle.isActive()) return;
+        if (!stillCurrent()) return;
         const lat = number(position.coords.latitude, -90, 90);
         const lng = number(position.coords.longitude, -180, 180);
-        if (lat === null || lng === null || !setPendingLocation({ lat, lng })) {
+        if (lat === null || lng === null) {
           writeStatus(wizard.currentLocationUnavailable ?? '', true);
           return;
         }
-        writeStatus('');
+        if (!setPendingLocation({ lat, lng })) return;
         void mountMap('location').then((map) => {
           if (lifecycle.isActive()) map?.setLocation({ lat, lng }, { notify: false });
         });
       },
       () => {
-        if (lifecycle.isActive()) writeStatus(wizard.currentLocationUnavailable ?? '', true);
+        if (stillCurrent()) writeStatus(wizard.currentLocationUnavailable ?? '', true);
       },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 }
     );
@@ -869,8 +952,8 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     updateProgress();
   };
 
-  const updateRoofCapacityPreview = (roof) => {
-    if (!roofCapacityPreview) return;
+  const estimateRoofCapacity = (roof) => {
+    if (roof.invalidArrayTilt || roof.invalidArrayAzimuth) return null;
     const system = recommendedPanelSystem;
     const automaticArrayTilt =
       roof.mountingMode === 'elevated' && roof.arrayTiltDegrees === null
@@ -879,23 +962,45 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
             pvgisOptimumTiltDegrees: state.sitePotential?.orientation?.tiltDegrees
           })?.practicalInclinationDeg
         : null;
+    const arrayTiltDegrees = roof.arrayTiltDegrees ?? automaticArrayTilt;
+    if (roof.mountingMode === 'elevated' && !Number.isFinite(arrayTiltDegrees)) return null;
     const capacity = calculatePreliminaryRoofCapacity({
       roofAreaSqm: roof.effectiveAreaSqm,
       projectedRoofAreaSqm: roof.projectedAreaSqm,
       areaMethod: roof.areaMethod,
       mountingMode: roof.mountingMode,
       roofTiltDegrees: roof.tiltDegrees,
-      arrayTiltDegrees: roof.arrayTiltDegrees ?? automaticArrayTilt,
+      arrayTiltDegrees,
       usableAreaRatio: PRELIMINARY_USABLE_ROOF_RATIO,
       panelAreaSqm: system?.panelAreaSqm,
       panelWatts: system?.panelWatts
     });
+    return capacity ? { ...capacity, arrayTiltDegrees } : null;
+  };
+  const updateRoofCapacityPreview = (roof) => {
+    if (!roofCapacityPreview) return;
+    const system = recommendedPanelSystem;
+    const capacity = estimateRoofCapacity(roof);
     if (!capacity || !system) {
       roofCapacityPreview.hidden = true;
       return;
     }
 
     roofCapacityPreview.hidden = false;
+    const elevated = roof.mountingMode === 'elevated';
+    showArrayPreview(roofCapacityPreview, {
+      locale,
+      preview: true,
+      automatic: elevated && (roof.arrayTiltDegrees === null || roof.arrayAzimuthDegrees === null),
+      system: { ...system, panelCount: capacity.maximumPanelCount },
+      roof: {
+        ...roof,
+        areaSqm: capacity.roofAreaSqm,
+        arrayTiltDegrees: capacity.arrayTiltDegrees,
+        arrayAzimuthDegrees:
+          roof.arrayAzimuthDegrees ?? state.sitePotential?.orientation?.azimuthDegrees ?? null
+      }
+    });
     if (roofCapacityArea)
       roofCapacityArea.textContent = `${format(capacity.roofAreaSqm, locale, {
         maximumFractionDigits: 1
@@ -925,11 +1030,16 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
         count: format(capacity.maximumPanelCount, locale)
       });
     if (roofCapacityAssumption)
-      roofCapacityAssumption.textContent = text(wizard.roofCapacityAssumption, {
-        ratio: format((capacity.layoutGcr ?? capacity.usableAreaRatio) * 100, locale, {
-          maximumFractionDigits: 0
-        })
-      });
+      roofCapacityAssumption.textContent = text(
+        roof.mountingMode === 'elevated'
+          ? wizard.roofCapacityAssumption
+          : wizard.pdfReport?.assumptionRoofText,
+        {
+          ratio: format((capacity.layoutGcr ?? capacity.usableAreaRatio) * 100, locale, {
+            maximumFractionDigits: 0
+          })
+        }
+      );
   };
 
   const updateRoofReferenceComparison = (roof) => {
@@ -1042,12 +1152,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       // deliberate zoom or pan while editing an outline.
       const mapMoved = mapController?.mount(host) ?? false;
       mapController?.setMode(mode);
-      if (mode === 'roof') {
-        applyRoofMapStyle(mapController);
-        root
-          .querySelectorAll('.professional-roof-map__layers button')
-          .forEach((button, index) => button.classList.toggle('is-active', index === 1));
-      }
+      if (mode === 'roof') applyRoofMapStyle(mapController);
       if (state.confirmedProperty)
         mapController?.setLocation(state.confirmedProperty, {
           fit: mapMoved,
@@ -1145,7 +1250,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     if (potentialSummarySource) potentialSummarySource.textContent = source;
     if (potentialResult) potentialResult.hidden = false;
     if (potentialSummary) potentialSummary.hidden = false;
-    updateRoofReferenceComparison(roofGeometry());
+    updateRoofAreaSummary();
     if (potentialRetry) potentialRetry.hidden = true;
     if (potentialSkip) potentialSkip.hidden = true;
   };
@@ -1232,14 +1337,15 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
 
   const roofAzimuth = () =>
     roofOrientation?.value === 'custom'
-      ? number(roofOrientationCustomInput?.value, 0, 359)
-      : number(roofOrientation?.value, 0, 359);
+      ? number(roofOrientationCustomInput?.value, 0, 359.9999)
+      : number(roofOrientation?.value, 0, 359.9999);
   const roofGeometry = () => {
     const areaMethod = activeAreaMethod(root);
     const tiltDegrees = number(roofTilt?.value, 0, 90);
     const azimuthDegrees = roofAzimuth();
-    const arrayTiltDegrees = number(arrayTilt?.value, 0, 90);
-    const arrayAzimuthDegrees = number(arrayAzimuth?.value, 0, 359);
+    const elevated = activeMountingMode(root) === 'elevated';
+    const arrayTiltDegrees = elevated ? number(arrayTilt?.value, 0, 90) : null;
+    const arrayAzimuthDegrees = elevated ? number(arrayAzimuth?.value, 0, 359.9999) : null;
     const projectedAreaSqm = getCalculatorInputNumber(state.roof?.areaSqm, 'roofAreaSqm');
     const planeAreaSqm = getCalculatorInputNumber(roofPlaneArea?.value, 'roofAreaSqm');
     const effective = calculateRoofPlaneArea({
@@ -1260,6 +1366,9 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       roofAzimuthDegrees: azimuthDegrees,
       arrayTiltDegrees,
       arrayAzimuthDegrees,
+      invalidArrayTilt: elevated && Boolean(arrayTilt?.value.trim()) && arrayTiltDegrees === null,
+      invalidArrayAzimuth:
+        elevated && Boolean(arrayAzimuth?.value.trim()) && arrayAzimuthDegrees === null,
       projectedAreaSqm,
       planeAreaSqm,
       effectiveAreaSqm: effective,
@@ -1272,19 +1381,31 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
         : null
     };
   };
+  const fieldError = element('span', 'professional-field-error');
+  fieldError.id = 'roof-field-error';
+  fieldError.setAttribute('role', 'alert');
   const clearRoofValidation = () => {
+    fieldError.remove();
     roofNotice?.classList.remove('is-error');
     roofNotice?.removeAttribute('role');
-    if (roofNoticeCopy && roofNoticeCopy.innerHTML !== roofNoticeDefault)
-      roofNoticeCopy.innerHTML = roofNoticeDefault;
+    if (roofNoticeCopy) {
+      if (activeAreaMethod(root) === 'measured-plane')
+        roofNoticeCopy.textContent = wizard.ui.roof.measuredNote;
+      else if (roofNoticeCopy.innerHTML !== roofNoticeDefault)
+        roofNoticeCopy.innerHTML = roofNoticeDefault;
+    }
     [
       roofPlaneArea,
+      root.querySelector('[data-roof-mounting-mode]'),
       roofOrientation,
       roofOrientationCustomInput,
       roofTilt,
       arrayTilt,
       arrayAzimuth
-    ].forEach((field) => field?.removeAttribute('aria-invalid'));
+    ].forEach((field) => {
+      field?.removeAttribute('aria-invalid');
+      field?.removeAttribute('aria-errormessage');
+    });
   };
 
   const showRoofValidation = (issue) => {
@@ -1294,6 +1415,10 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       distance: wizard.ui?.roof?.outlineTooFar ?? product.roof?.parametersRequired,
       area: wizard.ui?.roof?.areaRequired ?? product.roof?.parametersRequired,
       orientation: wizard.ui?.roof?.orientationRequired ?? product.roof?.parametersRequired,
+      layout: wizard.results?.roofReview,
+      panelTiltInvalid: wizard.ui?.roof?.panelTiltInvalid,
+      panelAzimuthInvalid: wizard.ui?.roof?.panelAzimuthInvalid,
+      noPanelFits: wizard.ui?.roof?.noPanelFits,
       tilt: wizard.ui?.roof?.tiltRequired ?? product.roof?.parametersRequired
     };
     let field = null;
@@ -1306,33 +1431,48 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       field = roofOrientation?.value === 'custom' ? roofOrientationCustomInput : roofOrientation;
     } else if (issue === 'tilt') {
       field = roofTilt;
-    }
+    } else if (issue === 'layout') field = root.querySelector('[data-roof-mounting-mode]');
+    else if (issue === 'panelTiltInvalid') field = arrayTilt;
+    else if (issue === 'panelAzimuthInvalid') field = arrayAzimuth;
+    else if (issue === 'noPanelFits' && !roofPlaneArea?.disabled) field = roofPlaneArea;
     clearRoofValidation();
     roofNotice?.classList.add('is-error');
-    roofNotice?.setAttribute('role', 'alert');
-    if (roofNoticeCopy) roofNoticeCopy.textContent = messages[issue] ?? '';
-    field?.setAttribute('aria-invalid', 'true');
-    requestAnimationFrame(() => {
-      if (!lifecycle.isActive()) return;
-      roofNotice?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      field?.focus({ preventScroll: true });
-    });
+    const message = messages[issue] ?? '';
+    if (roofNoticeCopy) roofNoticeCopy.textContent = message;
+    if (!field) roofNotice?.setAttribute('role', 'alert');
+    else {
+      field.setAttribute('aria-invalid', 'true');
+      if (issue !== 'layout') {
+        fieldError.textContent = message;
+        field.closest('.professional-field, label')?.append(fieldError);
+        field.setAttribute('aria-errormessage', fieldError.id);
+      }
+    }
+    // Focus as part of the validation action. A deferred focus can steal
+    // the next keystroke from a different field the visitor has selected.
+    field?.focus({ preventScroll: true });
+    (field ?? roofNotice)?.scrollIntoView({ block: 'center', behavior: 'instant' });
   };
 
   const showRoofActionError = (message) => {
-    clearRoofValidation();
-    roofNotice?.classList.add('is-error');
-    roofNotice?.setAttribute('role', 'alert');
-    if (roofNoticeCopy) roofNoticeCopy.textContent = message ?? '';
-    requestAnimationFrame(() => {
-      if (lifecycle.isActive()) roofNotice?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    });
+    if (!analysisError) return;
+    analysisError.hidden = false;
+    analysisError.querySelector('[data-analysis-message]').textContent = message;
+    if (analysisLabel) analysisLabel.textContent = wizard.ui.roof.retryAnalysis;
+    analysisError.scrollIntoView({ block: 'center' });
   };
 
-  const hasRoof = () => getRoofValidationIssue(roofGeometry()) === null;
+  const currentRoofIssue = () => {
+    const roof = roofGeometry();
+    return getRoofValidationIssue({
+      ...roof,
+      maximumPanelCount: estimateRoofCapacity(roof)?.maximumPanelCount
+    });
+  };
+  const hasRoof = () => currentRoofIssue() === null;
 
   const validateRoof = () => {
-    const issue = getRoofValidationIssue(roofGeometry());
+    const issue = currentRoofIssue();
     if (!issue) {
       clearRoofValidation();
       return true;
@@ -1344,6 +1484,16 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
   const syncRoofControls = ({ preserveValidation = false, preserveAnalysis = false } = {}) => {
     const measured = activeAreaMethod(root) === 'measured-plane';
     if (roofPlaneWrap) roofPlaneWrap.hidden = !measured;
+    if (
+      !measured &&
+      roofPlaneArea?.disabled === false &&
+      state.currentStep === 2 &&
+      mapController
+    ) {
+      requestAnimationFrame(() => {
+        if (lifecycle.isActive()) mapController?.resize();
+      });
+    }
     if (roofPlaneArea) roofPlaneArea.disabled = !measured;
     const mountingMode = activeMountingMode(root);
     const elevated = mountingMode === 'elevated';
@@ -1356,6 +1506,9 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     if (arrayAzimuth) arrayAzimuth.disabled = !elevated;
     if (roofOrientationCustom) roofOrientationCustom.hidden = roofOrientation?.value !== 'custom';
     const roof = roofGeometry();
+    if (needsEngineeredLayout(roof) && roofMountingModeHelp) {
+      roofMountingModeHelp.textContent = wizard.results?.roofReview;
+    }
     state.roof = mergeProfessionalRoofInput(state.roof, roof);
     updateRoofAreaSummary();
     if (!preserveValidation) clearRoofValidation();
@@ -1395,10 +1548,12 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
   };
 
   const runAnalysis = async () => {
-    if (!lifecycle.isActive()) return;
+    if (!lifecycle.isActive() || analysisRequest) return;
     const consumption = consumptionInput?.read();
     if (!consumption?.valid) {
-      writeStatus(consumption?.message ?? product.consumption?.noConsumption, true);
+      setStep(1, { scroll: false });
+      showConsumptionValidation(consumption, true);
+      consumption?.inputs?.find((input) => input.getClientRects().length)?.focus();
       return;
     }
     // Three vertices form a closed area. Requesting a calculation is an
@@ -1413,7 +1568,9 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
         onRoofChange({ ...state.roof, simplePolygon, complete: simplePolygon });
       }
     }
+    hideAnalysisError();
     if (!validateRoof()) return;
+    writeStatus('');
     state.consumption = consumption.value;
     state.financialRate = consumption.financialRate;
     const payload = buildPayload();
@@ -1426,11 +1583,11 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       lastAnalysis?.fingerprint === fingerprint
         ? ANALYSIS_COOLDOWN_MS - (Date.now() - lastAnalysis.startedAt)
         : 0;
-    if (remaining > 0) {
-      writeStatus(text(product.status?.analysisCooldown, { seconds: Math.ceil(remaining / 1000) }));
+    if (remaining > 0 && state.analysis && state.analysisStatus === WIZARD_STEP_STATUSES.COMPLETE) {
+      setStep(3);
       return;
     }
-    stopAnalysis();
+
     const controller = lifecycle.createController();
     analysisRequest = controller;
     // Product imagery and detail links are required only for the completed
@@ -1438,9 +1595,9 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     // cannot delay the result transition, while keeping it out of first load.
     const displayProducts = loadDisplayProducts().catch(() => null);
     state.analysisStatus = WIZARD_STEP_STATUSES.LOADING;
-    const button = root.querySelector('[data-run-analysis]');
-    button?.setAttribute('aria-busy', 'true');
-    button?.setAttribute('disabled', '');
+    if (analysisLabel) analysisLabel.textContent = product.result?.preparing ?? wizard.calculate;
+    analysisButton?.setAttribute('aria-busy', 'true');
+    analysisButton?.setAttribute('disabled', '');
     writeStatus(product.result?.preparing ?? '');
     updateProgress();
     try {
@@ -1448,13 +1605,15 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       if (!lifecycle.canCommit(controller, analysisRequest)) return;
       await displayProducts;
       if (!lifecycle.canCommit(controller, analysisRequest)) return;
-      state.analysis = response?.analysis ?? null;
-      if (!state.analysis) throw new ProductApiError('MALFORMED_RESPONSE');
+      const analysis = response?.analysis;
+      if (!analysis?.selectedScenario?.system || !analysis.selectedScenario.generation)
+        throw new ProductApiError('MALFORMED_RESPONSE');
       // Keep the completed state hidden until its visual layer is available.
       // A stylesheet request failure must not discard an otherwise valid
       // analysis: the semantic result markup remains a useful fallback.
       await ensureResultStyles().catch(() => null);
       if (!lifecycle.canCommit(controller, analysisRequest)) return;
+      state.analysis = analysis;
       state.analysisStatus = WIZARD_STEP_STATUSES.COMPLETE;
       // Cool down completed calculations only. A provider failure must leave
       // Retry immediately available for the same inputs.
@@ -1470,6 +1629,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
         storageRequired: payload.storageRequired,
         calculationVersion: ANALYSIS_SCHEMA_VERSION
       });
+      hideAnalysisError();
       renderResult(state.analysis);
       writeStatus('');
       setStep(3);
@@ -1477,22 +1637,30 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       if (!lifecycle.canCommit(controller, analysisRequest)) return;
       if (error instanceof ProductApiError && error.code === 'ABORTED') return;
       state.analysisStatus = WIZARD_STEP_STATUSES.UNAVAILABLE;
-      const described = describeError(error, product);
+      state.analysis = null;
+      state.solarPassport = null;
+      professionalAnalysisIdentity = null;
+      lastAnalysis = null;
+      const described =
+        error instanceof ProductApiError && error.code === 'ROOF_NO_PANEL_FITS'
+          ? wizard.ui?.roof?.noPanelFits
+          : describeError(error, product);
       const message =
         described === product.result?.unavailable
           ? (wizard.ui?.roof?.analysisFailed ?? described)
           : described;
-      writeStatus(message, true);
-      showRoofActionError(message);
+      writeStatus('');
+      showRoofActionError(
+        error instanceof ProductApiError && error.code?.startsWith('PVGIS_')
+          ? wizard.ui.roof.solarUnavailable
+          : message
+      );
       updateProgress();
     } finally {
       const ownsRequest = analysisRequest === controller;
       if (ownsRequest) analysisRequest = null;
       lifecycle.release(controller);
-      if (lifecycle.isActive() && ownsRequest) {
-        button?.removeAttribute('aria-busy');
-        button?.removeAttribute('disabled');
-      }
+      if (lifecycle.isActive() && ownsRequest) resetAnalysisButton();
     }
   };
 
@@ -1517,6 +1685,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     const billedKwh = root.querySelector('[data-consumption-billed-kwh]');
     if (billedKwh) billedKwh.value = state.consumption.billedKwh ?? '';
   }
+  if (state.confirmedProperty) syncLocationCoordinates(state.confirmedProperty);
   if (state.addressNote && address) address.value = state.addressNote;
   if (storageRequired) storageRequired.checked = state.storageRequired;
   if (state.roof) {
@@ -1534,9 +1703,10 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     if (arrayAzimuth && Number.isFinite(Number(state.roof.arrayAzimuthDegrees))) {
       arrayAzimuth.value = state.roof.arrayAzimuthDegrees;
     }
-    if (roofOrientation && Number.isFinite(Number(state.roof.orientationDegrees))) {
+    if (roofOrientation && number(state.roof.orientationDegrees, 0, 359.9999) !== null) {
       const known = [...roofOrientation.options].some(
-        (option) => Number(option.value) === Number(state.roof.orientationDegrees)
+        (option) =>
+          option.value !== '' && Number(option.value) === Number(state.roof.orientationDegrees)
       );
       roofOrientation.value = known ? String(state.roof.orientationDegrees) : 'custom';
       if (roofOrientationCustomInput && !known)
@@ -1546,6 +1716,26 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     if (mountingMode && state.roof.mountingMode) mountingMode.value = state.roof.mountingMode;
   }
 
+  const consumptionIssue = root.querySelector('[data-consumption-issue]');
+  const showConsumptionValidation = (validation, force = false) => {
+    consumptionInput?.resetValidation();
+    const invalid = validation?.valid === false;
+    if (consumptionContinue) consumptionContinue.disabled = !validation?.valid;
+    const inputs = validation?.inputs ?? [];
+    const show =
+      invalid && (force || inputs.length > 1 || inputs.some((input) => input.value.trim()));
+    if (consumptionIssue) {
+      consumptionIssue.hidden = !show;
+      consumptionIssue.textContent = show
+        ? (validation.message ?? product.consumption?.noConsumption)
+        : '';
+    }
+    if (show) {
+      for (const field of inputs) {
+        if (force || field.value.trim()) field.setAttribute('aria-invalid', 'true');
+      }
+    }
+  };
   const consumptionInput = initConsumptionInput({
     root: root.querySelector('[data-consumption-inputs]'),
     strings: { ...(product.consumption ?? {}), ...(wizard.ui?.consumption ?? {}) },
@@ -1556,7 +1746,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       const draft = consumptionInput?.draft();
       state.consumption = draft?.consumption ?? null;
       state.financialRate = draft?.financialRate ?? createStandardFinancialRate();
-      if (consumptionContinue) consumptionContinue.disabled = validation?.valid !== true;
+      showConsumptionValidation(validation);
       // Consumption and its optional effective rate are shared with Quick. A Professional edit
       // cannot leave an earlier regional result visible for different inputs.
       session.clearQuickAnalysis();
@@ -1564,9 +1754,11 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       updateProgress();
     }
   });
-  if (consumptionContinue) {
-    consumptionContinue.disabled = consumptionInput?.inspect().valid !== true;
-  }
+  showConsumptionValidation(consumptionInput?.inspect());
+  root.querySelector('[data-consumption-inputs]')?.addEventListener('focusout', (event) => {
+    if (event.target.matches('input[type="text"]'))
+      showConsumptionValidation(consumptionInput?.inspect(), true);
+  });
   root
     .querySelector('[data-open-location-map]')
     ?.addEventListener('click', searchAddressImmediately);
@@ -1597,7 +1789,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       writeStatus(product.location?.invalidCoordinates, true);
       return;
     }
-    setPendingLocation({ lat, lng });
+    if (!setPendingLocation({ lat, lng })) return;
     void mountMap('location').then((map) => {
       if (lifecycle.isActive()) map?.setLocation({ lat, lng }, { notify: false });
     });
@@ -1605,6 +1797,7 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
   root.querySelector('[data-use-map-coordinates]')?.addEventListener('click', selectCoordinates);
   [latitudeInput, longitudeInput].forEach((input) =>
     input?.addEventListener('input', () => {
+      locationRevision++;
       // Typing is not selection. Keep the manual value visible, but invalidate
       // any old property and require the explicit “show on map” action before
       // it can become pending/confirmed.
@@ -1648,24 +1841,13 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     button.addEventListener('click', () => {
       const layer = button.dataset.mapLayer;
       if (!layer) return;
-      void mountMap('location').then((map) => {
-        if (!lifecycle.isActive()) return;
-        if (!map?.setLayer(layer)) return;
+      const mode = button.closest('[data-wizard-step="2"]') ? 'roof' : 'location';
+      void mountMap(mode).then((map) => {
+        if (!lifecycle.isActive() || !map?.setLayer(layer)) return;
         root.querySelectorAll('[data-map-layer]').forEach((item) => {
           item.classList.toggle('is-active', item.dataset.mapLayer === layer);
+          item.setAttribute('aria-pressed', String(item.dataset.mapLayer === layer));
         });
-      });
-    })
-  );
-  root.querySelectorAll('.professional-roof-map__layers button').forEach((button, index) =>
-    button.addEventListener('click', () => {
-      const layer = index === 0 ? 'map' : 'satellite';
-      void mountMap('roof').then((map) => {
-        if (!lifecycle.isActive()) return;
-        if (!map?.setLayer(layer)) return;
-        root
-          .querySelectorAll('.professional-roof-map__layers button')
-          .forEach((item) => item.classList.toggle('is-active', item === button));
       });
     })
   );
@@ -1733,8 +1915,18 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     popover.style.width = '';
     popover.style.maxWidth = '';
     popover.style.maxHeight = '';
+    const triggerRect = button.getBoundingClientRect();
+    const headerBottom = Math.max(
+      0,
+      document.querySelector('[data-header]')?.getBoundingClientRect().bottom ?? 0
+    );
+    if (triggerRect.bottom < headerBottom || triggerRect.top > window.innerHeight) {
+      closeRoofInfoPopover(button, { restoreFocus: false });
+      return;
+    }
     const position = getViewportPopoverPosition({
-      triggerRect: button.getBoundingClientRect(),
+      triggerRect,
+      headerBottom,
       popoverRect: popover.getBoundingClientRect(),
       viewportWidth: window.innerWidth,
       viewportHeight: window.innerHeight
@@ -1771,19 +1963,30 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
       button.setAttribute('aria-expanded', String(opening));
       if (opening) {
         positionRoofInfoPopover(button);
-        popover.focus();
+        if (!popover.hidden) popover.focus({ preventScroll: true });
         requestAnimationFrame(() => positionRoofInfoPopover(button));
       }
     })
   );
   const handleRoofInfoPopoverKeydown = (event) => {
     if (event.key !== 'Escape') return;
+    const opened = [
+      roofMapTools,
+      roofMapAnalysis,
+      root.querySelector('.professional-tariff-info')
+    ].find((panel) => panel?.open);
+    if (opened) {
+      opened.open = false;
+      opened.querySelector('summary')?.focus({ preventScroll: true });
+    }
     const button = roofInfoButtons.find((item) => roofInfoPopoverFor(item)?.hidden === false);
     if (!button) return;
     event.preventDefault();
     closeRoofInfoPopover(button);
   };
   const handleRoofInfoPopoverOutsideClick = (event) => {
+    const tariffInfo = root.querySelector('.professional-tariff-info');
+    if (tariffInfo?.open && !tariffInfo.contains(event.target)) tariffInfo.open = false;
     if (
       roofInfoButtons.some(
         (button) =>
@@ -1803,7 +2006,6 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
     if (nextStorageRequired === state.storageRequired) return;
     state.storageRequired = nextStorageRequired;
     clearAnalysis();
-    lastAnalysis = null;
     updateProgress();
   });
 
@@ -1996,7 +2198,13 @@ export const initCalculatorWizard = ({ config = {} } = {}) => {
   populateLocalityOptions();
   syncRoofControls({ preserveAnalysis: true });
   if (state.sitePotential) renderPotential(state.sitePotential);
-  const restoredStep = Number.isInteger(savedSession.currentStep) ? savedSession.currentStep : 0;
+  const requestedStep = Number.isInteger(savedSession.currentStep) ? savedSession.currentStep : 0;
+  const restoredStep =
+    isStepAccessible(requestedStep) && steps[requestedStep]
+      ? requestedStep
+      : state.confirmedProperty && state.consumption
+        ? 2
+        : 0;
   if (state.analysis) {
     void ensureResultStyles()
       .catch(() => null)

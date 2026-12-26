@@ -12,7 +12,7 @@ import {
   createStandardResidentialTariffFromActualDayNight,
   estimateStandardResidentialConsumptionFromBill
 } from '../domain/tariffs.js';
-import { formatTariffBracket, formatTariffRate } from './tariff-provenance.js';
+import { formatTariffBracket, formatTariffRate, formatTariffInput } from './tariff-provenance.js';
 
 const monthlyUsage = (value) => getCalculatorInputNumber(value, 'averageMonthlyConsumptionKwh');
 const monthlyBill = (value) => getCalculatorInputNumber(value, 'averageMonthlyBillAmd');
@@ -99,7 +99,8 @@ export const initConsumptionInput = ({
 
   if (initialFinancialRate?.mode === FINANCIAL_RATE_MODES.CUSTOM_EFFECTIVE) {
     const rate = effectiveRate(initialFinancialRate.effectiveRateAmdPerKwh);
-    if (rate !== null && effectiveRateInput) effectiveRateInput.value = formatRate(rate);
+    if (rate !== null && effectiveRateInput)
+      effectiveRateInput.value = formatTariffInput(rate, locale);
   }
   if (initialFinancialRate?.mode === FINANCIAL_RATE_MODES.ACTUAL_DAY_NIGHT) {
     if (actualDayInput) actualDayInput.value = String(initialFinancialRate.actualDayKwh ?? '');
@@ -276,7 +277,7 @@ export const initConsumptionInput = ({
       customComparison.textContent = visible
         ? interpolate(strings.customBillComparison, {
             derived: formatRate(values.billRate),
-            custom: formatRate(values.customRate)
+            custom: formatTariffInput(values.customRate, locale)
           })
         : '';
     }
@@ -433,7 +434,7 @@ export const initConsumptionInput = ({
     });
   effectiveRateInput?.addEventListener('blur', () => {
     const rate = effectiveRate(effectiveRateInput.value);
-    if (rate !== null) effectiveRateInput.value = formatRate(rate);
+    if (rate !== null) effectiveRateInput.value = formatTariffInput(rate, locale);
   });
   billedKwhToggle?.addEventListener('click', () => {
     const expanded = billedKwhToggle.getAttribute('aria-expanded') === 'true';
@@ -512,12 +513,19 @@ export const initConsumptionInput = ({
       (values.monthly.length !== 12 || values.monthly.some((value) => value === null))
     ) {
       return invalidResult(
-        [...root.querySelectorAll('[data-consumption-month]')],
+        [...root.querySelectorAll('[data-consumption-month]')].filter(
+          (input) => profileMonth(input.value) === null
+        ),
         strings.incompleteMonths
       );
     }
     if (values.annual === null) {
-      return invalidResult([billInput, usageInput], strings.noConsumption);
+      return invalidResult(
+        values.mode === 'monthly'
+          ? [...root.querySelectorAll('[data-consumption-month]')]
+          : [values.mode === 'bill' ? billInput : usageInput],
+        strings.noConsumption
+      );
     }
     const mode = activeTariffMode();
     if (mode === FINANCIAL_RATE_MODES.CUSTOM_EFFECTIVE && values.customRate === null) {

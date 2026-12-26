@@ -214,3 +214,24 @@ test('roof validation points to the exact missing input in a recoverable order',
     null
   );
 });
+
+test('elevated angles can be automatic but invalid typed values must be corrected', () => {
+  const roof = {
+    areaMethod: 'measured-plane',
+    effectiveAreaSqm: 65,
+    azimuthDegrees: 0,
+    tiltDegrees: 0,
+    mountingMode: 'elevated'
+  };
+  assert.equal(getRoofValidationIssue(roof), null);
+  assert.equal(getRoofValidationIssue({ ...roof, invalidArrayTilt: true }), 'panelTiltInvalid');
+  assert.equal(
+    getRoofValidationIssue({ ...roof, invalidArrayAzimuth: true }),
+    'panelAzimuthInvalid'
+  );
+  assert.equal(
+    getRoofValidationIssue({ ...roof, mountingMode: 'roof-parallel', invalidArrayTilt: true }),
+    null
+  );
+  assert.equal(getRoofValidationIssue({ ...roof, maximumPanelCount: 0 }), 'noPanelFits');
+});

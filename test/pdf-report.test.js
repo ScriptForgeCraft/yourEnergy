@@ -84,11 +84,11 @@ test('PDF report renders the approved four-page A4 structure', () => {
   assert.ok(html);
   assert.equal((html.match(/class="pdf-page pdf-page--/gu) ?? []).length, 4);
   assert.match(html, /@page \{ size: A4; margin: 0; \}/u);
-  assert.match(html, /3\.9 kWp/u);
-  assert.match(html, /5,504 kWh/u);
-  assert.match(html, /1,481 kWh\/kWp\/տարի/u);
+  assert.match(html, /3,9 kWp/u);
+  assert.match(html, /5\s?504 kWh/u);
+  assert.match(html, /1\s?481 kWh\/kWp\/տարի/u);
   assert.match(html, /30 մոդուլ/u);
-  assert.match(html, /19\.5 kWp/u);
+  assert.match(html, /19,5 kWp/u);
   assert.match(html, /data-monthly-chart="production"/u);
   assert.match(html, /data-monthly-chart="pvgis"/u);
   assert.equal((html.match(/data-monthly-bar=/gu) ?? []).length, 24);
@@ -196,8 +196,8 @@ test('PDF preserves bill-derived provenance and formats its effective rate', () 
   const html = createCalculatorPdfReportHtml(options);
 
   assert.match(html, /bill-derived-source/u);
-  assert.match(html, /100\.1 AMD\/kWh/u);
-  assert.doesNotMatch(html, /100\.09909909909909/u);
+  assert.match(html, /100,1 AMD\/kWh/u);
+  assert.doesNotMatch(html, /100[,.]09909909909909/u);
 });
 
 test('PDF renders automatic standard savings and payback as ranges', () => {
@@ -224,11 +224,11 @@ test('PDF renders automatic standard savings and payback as ranges', () => {
 
   const html = createCalculatorPdfReportHtml(options);
 
-  assert.match(html, /168,000–205,000 AMD/u);
-  assert.match(html, /6\.1–7\.4/u);
-  assert.match(html, /43\.48–53\.48 AMD\/kWh/u);
+  assert.match(html, /168\s000–205\s000 AMD/u);
+  assert.match(html, /6,1–7,4/u);
+  assert.match(html, /43,48–53,48 AMD\/kWh/u);
   assert.match(html, /ENA \/ PSRC/u);
-  assert.doesNotMatch(html, />205,000 AMD</u);
+  assert.doesNotMatch(html, />205\s000 AMD</u);
 });
 
 test('PDF report escapes localized copy before rendering HTML', () => {
@@ -247,4 +247,76 @@ test('PDF report escapes localized copy before rendering HTML', () => {
   assert.match(html, /&lt;b&gt;Unsafe title&lt;\/b&gt;/u);
   assert.match(html, /A &amp; B/u);
   assert.doesNotMatch(html, /<b>Unsafe title<\/b>/u);
+});
+
+test('report keeps precision, the actual grid purchase and the panel rating once', () => {
+  const options = createOptions();
+  const scenario = options.analysis.selectedScenario;
+  scenario.system.capacityKwp = 3.25;
+  scenario.system.panelCount = 5;
+  scenario.energyBalance = { annualConsumptionKwh: 1000, offsetEnergyKwh: 100 };
+  scenario.generation.annualKwh = 1200;
+  scenario.coveragePercent = 10;
+  options.analysis.equipmentRecommendation.solarModule.panelModel = 'LR7-72HVDF · 650 W';
+  const html = createCalculatorPdfReportHtml(options);
+  assert.equal((html.match(/3,25 kWp/gu) ?? []).length, 2);
+  assert.equal((html.match(/900 kWh/gu) ?? []).length, 2);
+  assert.doesNotMatch(html, /650 W · 650 W/u);
+});
+
+test('missing benchmark or unpriced storage never generates fictional zero values', () => {
+  for (const locale of ['hy', 'ru', 'en']) {
+    const options = createOptions();
+    options.wizard = wizardCopy[locale];
+    options.state.sitePotential = null;
+    options.analysis.selectedScenario.financial.storagePriceUnavailable = true;
+    const html = createCalculatorPdfReportHtml(options);
+    assert.equal((html.match(/data-monthly-bar=/gu) ?? []).length, 12);
+    assert.doesNotMatch(
+      html,
+      /data-monthly-chart="pvgis"|≈ —|— AMD|—°|0 kWh\/kWp\/year<\/strong>/u
+    );
+  }
+});
+
+test('storage reports label the solar subtotal and its payback separately', () => {
+  const options = createOptions();
+  options.wizard = wizardCopy.en;
+  options.locale = 'en-US';
+  Object.assign(options.analysis.selectedScenario.financial, {
+    storagePriceUnavailable: true,
+    solarOnlyAnnualSavingsAmd: 120000,
+    solarOnlyPaybackYears: 6.3,
+    solarOnlyGrossSavings25YearsAmd: 3000000
+  });
+  const html = createCalculatorPdfReportHtml(options);
+  assert.ok(html.includes(wizardCopy.en.solarOnlyBudget));
+  assert.ok(html.includes(wizardCopy.en.solarOnlyPayback));
+  assert.match(html, /120,000 AMD/u);
+  assert.match(html, /6\.3 years/u);
+  assert.doesNotMatch(html, /6,395,276 AMD/u);
+});
+
+test('Russian PDF matches the screen for decimal precision, grouping and the custom rate', () => {
+  const options = createOptions();
+  options.wizard = wizardCopy.ru;
+  options.locale = 'ru-RU';
+  options.analysis.financial = {
+    tariff: { sourceType: 'user-provided-effective-rate', effectiveRateAmdPerKwh: 45.875 }
+  };
+  const html = createCalculatorPdfReportHtml(options);
+  assert.match(html, /3,9 kWp/u);
+  assert.match(html, /5\s504 kWh/u);
+  assert.match(html, /45,875 AMD\/kWh/u);
+  assert.match(html, /40\.1813, 44\.51388/u);
+});
+
+test('an obsolete saved estimate for elevated rows on a sloped base cannot be printed', () => {
+  const options = createOptions();
+  options.analysis.roof = {
+    ...options.analysis.roof,
+    roofTiltDegrees: 30,
+    mountingMode: 'elevated'
+  };
+  assert.equal(createCalculatorPdfReportHtml(options), null);
 });

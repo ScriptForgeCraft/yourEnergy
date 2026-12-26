@@ -1158,7 +1158,7 @@
   }
 
   .pro-result-hero-actions .pro-result-hero__edit {
-    display: none;
+    display: inline-flex;
   }
 
   .pro-result-hero__metric {
@@ -1611,6 +1611,15 @@
   .pro-result-hero__roof-status {
     display: none;
   }
+  .pro-result-hero__roof-status.is-limited {
+    position: static;
+    display: grid;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    font-size: 0.82rem;
+  }
 
   .pro-result-finance {
     grid-template-columns: 1fr;
@@ -1761,4 +1770,10 @@
   .pro-result-next li > svg {
     display: none;
   }
+}
+
+.pro-result-hero__roof-status.is-limited {
+  grid-template-columns: minmax(0, 1fr);
+  color: #704700;
+  background: #fff7dd;
 }

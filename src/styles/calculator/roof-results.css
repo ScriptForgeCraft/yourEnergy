@@ -977,6 +977,17 @@
     min-height: clamp(27rem, 105vw, 34rem);
   }
 
+  .calculator-page--professional
+    .wizard-step:has([data-roof-area-method][value='measured-plane']:checked)
+    > .professional-roof-map {
+    display: none;
+  }
+
+  .calculator-page--professional .professional-analysis-error {
+    order: 8;
+    margin-block: 0;
+  }
+
   .calculator-page--professional .professional-roof-area {
     order: 5;
     margin-top: 0;
@@ -992,7 +1003,7 @@
   }
 
   .calculator-page--professional .professional-roof-actions {
-    order: 8;
+    order: 9;
     margin-top: 0;
   }
 }
@@ -1150,4 +1161,77 @@
     width: 2.7rem;
     height: 2.7rem;
   }
+}
+
+.calculator-page--professional [data-map-layer][aria-pressed='true'] {
+  color: #172b3b;
+  background: var(--color-yellow);
+}
+.calculator-page--professional .professional-info-button {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+}
+.calculator-page--professional .professional-info-button[aria-expanded='true'] {
+  color: var(--color-ink);
+  background: var(--color-yellow);
+}
+.calculator-page--professional .professional-field-help {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  overscroll-behavior: contain;
+}
+@media (hover: hover) {
+  .calculator-page--professional
+    :is(
+      .professional-info-button,
+      [data-map-layer][aria-pressed='false'],
+      .professional-roof-map__tools summary,
+      .professional-roof-map__analysis summary
+    ):hover {
+    color: var(--color-ink);
+    background: #fff3c5;
+  }
+  .calculator-page--professional
+    .professional-roof-methods
+    label:has(input:enabled:not(:checked)):hover {
+    border-color: #8a6800;
+    background: #fffae8;
+  }
+}
+
+.professional-analysis-error {
+  margin-block: 1rem;
+  padding: 0.85rem 1rem;
+  background: #fffaeb;
+  color: #594419;
+  border: 1px solid #e4c675;
+  border-radius: 0.625rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  scroll-margin-block: 6rem 1rem;
+}
+.professional-analysis-error p {
+  margin: 0;
+}
+.professional-analysis-error a {
+  display: inline-block;
+  padding-top: 0.6rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.professional-analysis-error a:hover {
+  color: #805300;
+}
+
+.calculator-page--professional .professional-field-error,
+.calculator-page--professional [data-roof-mounting-mode][aria-invalid='true'] + small {
+  display: block;
+  color: #912723;
+  line-height: 1.45;
+  font-size: 0.82rem;
+  margin-top: 0.38rem;
 }

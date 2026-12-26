@@ -2,7 +2,10 @@
    This is intentionally self-contained so the visual language of the public
    estimate stays compact while the professional workspace can expose all of
    its map and coordinate controls at once. */
-.calculator-page--professional {
+/* The dynamically inserted Pro content needs its own surface during the
+   switch from the dark Quick page, including the first painted frame. */
+.calculator-page--professional,
+[data-professional-calculator] {
   background: var(--color-subtle);
 }
 
@@ -34,6 +37,12 @@
 
 .calculator-breadcrumb a {
   color: var(--color-body);
+}
+
+.calculator-breadcrumb a:is(:hover, :focus-visible) {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
 }
 
 .calculator-breadcrumb svg {
