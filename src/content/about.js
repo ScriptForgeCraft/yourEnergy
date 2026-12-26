@@ -15,19 +15,16 @@ const gallery = {
     items: [
       {
         image: '/about/gallery/event-certificate-02.webp',
-        layout: 'featured',
         alt: 'Фотография с сертификатом LONGi',
         caption: 'Сертификация LONGi'
       },
       {
         image: '/about/gallery/event-awards-01.webp',
-        layout: 'secondary',
         alt: 'Сертификаты и наградные материалы LONGi',
-        caption: 'Сертификационные материалы'
+        caption: 'Фото с мероприятия'
       },
       {
         image: '/about/certificates/longi-certificate.webp',
-        layout: 'document',
         alt: 'Сертификат LONGi, выданный Your Energy',
         caption: 'Сертификат LONGi'
       }
@@ -42,19 +39,16 @@ const gallery = {
     items: [
       {
         image: '/about/gallery/event-certificate-02.webp',
-        layout: 'featured',
         alt: 'Լուսանկար LONGi հավաստագրով',
         caption: 'LONGi հավաստագրում'
       },
       {
         image: '/about/gallery/event-awards-01.webp',
-        layout: 'secondary',
         alt: 'LONGi հավաստագրեր և պարգևատրման նյութեր',
-        caption: 'Հավաստագրման նյութեր'
+        caption: 'Լուսանկար միջոցառումից'
       },
       {
         image: '/about/certificates/longi-certificate.webp',
-        layout: 'document',
         alt: 'LONGi հավաստագիր՝ տրված Your Energy-ին',
         caption: 'LONGi հավաստագիր'
       }
@@ -69,19 +63,16 @@ const gallery = {
     items: [
       {
         image: '/about/gallery/event-certificate-02.webp',
-        layout: 'featured',
         alt: 'Photograph with a LONGi certificate',
         caption: 'LONGi certification'
       },
       {
         image: '/about/gallery/event-awards-01.webp',
-        layout: 'secondary',
         alt: 'LONGi certificates and award materials',
-        caption: 'Certification materials'
+        caption: 'Photo from the event'
       },
       {
         image: '/about/certificates/longi-certificate.webp',
-        layout: 'document',
         alt: 'LONGi certificate issued to Your Energy',
         caption: 'LONGi certificate'
       }
@@ -93,7 +84,7 @@ const company = {
   ru: {
     eyebrow: 'ОФИЦИАЛЬНЫЕ ДАННЫЕ',
     title: 'Данные компании',
-    copy: 'YOURENERGY — официально зарегистрированная компания в Армении.',
+    copy: 'Юридические данные для проверки компании и оформления договора.',
     recordLabel: 'Данные государственной регистрации',
     facts: [
       { label: 'Юридическое наименование', value: 'ООО «ЮР ЭНЕРДЖИ»' },
@@ -109,7 +100,7 @@ const company = {
   hy: {
     eyebrow: 'ՊԱՇՏՈՆԱԿԱՆ ՏՎՅԱԼՆԵՐ',
     title: 'Ընկերության տվյալներ',
-    copy: 'YOURENERGY-ն Հայաստանում պաշտոնապես գրանցված ընկերություն է։',
+    copy: 'Ընկերության գրանցման տվյալները՝ ստուգման և պայմանագիր կնքելու համար։',
     recordLabel: 'Պետական գրանցման տվյալներ',
     facts: [
       { label: 'Իրավաբանական անվանում', value: '«ՅՈՒՐ ԷՆԵՐՋԻ» ՍՊԸ' },
@@ -125,7 +116,7 @@ const company = {
   en: {
     eyebrow: 'OFFICIAL INFORMATION',
     title: 'Company details',
-    copy: 'YOURENERGY is an officially registered company in Armenia.',
+    copy: 'Use these details to check our registration or prepare a contract.',
     recordLabel: 'State registration details',
     facts: [
       { label: 'Legal name', value: 'YOUR ENERGY LLC' },
@@ -151,100 +142,70 @@ const aboutPageCopy = {
     hero: {
       titleLead: 'О компании',
       titleAccent: 'YOUR ENERGY',
-      eyebrow: 'СОЛНЕЧНАЯ ЭНЕРГЕТИКА · АРМЕНИЯ',
-      copy: 'Проектируем и реализуем солнечные энергосистемы в Армении для частных домов и бизнеса.',
+      copy: 'Проектируем и устанавливаем солнечные станции в Армении для частных домов и бизнеса.',
       signals: [
-        { icon: 'faq-settings', title: 'Инженерный', copy: 'подход' },
-        { icon: 'chart-bars', title: 'Понятные', copy: 'решения' },
-        { icon: 'shield-check', title: 'Ответственная', copy: 'реализация' }
-      ]
-    },
-    intro: {
-      eyebrow: 'YOURENERGY',
-      titleLead: 'Что такое',
-      titleAccent: 'YOUR ENERGY',
-      copy: 'YOURENERGY — компания в сфере солнечной энергетики в Армении. Мы проектируем и реализуем солнечные системы для частных домов и бизнеса.',
-      copySecond:
-        'В одном процессе объединяем оценку объекта, расчёт, подбор оборудования, проектирование, монтаж, запуск и дальнейшую поддержку.',
-      copyThird:
-        'Каждое решение выбираем с учётом реального потребления, технических возможностей объекта и целей клиента.',
-      factsTitle: 'В фокусе проекта',
-      facts: [
-        { label: 'Объект', value: 'Частный дом или бизнес' },
-        { label: 'Основа решения', value: 'Потребление и технические условия' },
-        { label: 'Результат', value: 'Спроектированная и запущенная система' }
+        { icon: 'chart-bars', title: 'Расчёт', copy: 'по потреблению' },
+        { icon: 'faq-settings', title: 'Монтаж', copy: 'и подключение' },
+        { icon: 'shield-check', title: 'Поддержка', copy: 'после запуска' }
       ]
     },
     certification: {
-      eyebrow: 'СЕРТИФИКАЦИЯ И ОПЫТ',
-      title: 'Профессиональный опыт, подтверждённый реальной работой',
-      copy: 'Мы работаем в соответствии с техническими требованиями производителей, развиваем профессиональный опыт и строим каждый проект на обоснованных инженерных решениях.',
+      title: 'Сертификация LONGi',
+      copy: 'LONGi выдала Your Energy сертификат авторизованного установщика в Армении. Он распространяется на всю линейку солнечных модулей LONGi.',
       ...gallery.ru
     },
     company: company.ru,
     partners: {
-      eyebrow: 'НАШИ ПАРТНЁРЫ',
-      title: 'Международные бренды и финансовые партнёры',
-      copy: 'Мы сотрудничаем с производителями солнечных технологий и финансовыми организациями, чтобы подобрать подходящее решение для проекта.',
+      title: 'Наши партнёры',
       items: [
         {
           name: 'LONGi',
-          detail: 'Authorized Installer',
-          subdetail: 'Высокоэффективные солнечные модули',
-          logo: partnerLogos.longi,
-          tone: 'light'
+          detail: 'Высокоэффективные солнечные модули',
+          logo: partnerLogos.longi
         },
         {
           name: 'SolaX Power',
           detail: 'Инверторы и системы накопления энергии',
-          logo: partnerLogos.solax,
-          tone: 'dark'
+          logo: partnerLogos.solax
         },
         {
           name: 'ACBA Leasing',
           detail: 'Лизинговое финансирование солнечных проектов',
-          logo: partnerLogos.acba,
-          tone: 'navy'
+          logo: partnerLogos.acba
         },
         {
           name: 'Armenian Leasing',
           detail: 'Лизинговое финансирование солнечных проектов',
-          logo: partnerLogos.armenian,
-          tone: 'light'
+          logo: partnerLogos.armenian
         }
       ]
     },
     principles: {
-      eyebrow: 'НАШ ПОДХОД',
       title: 'Как мы работаем',
-      copy: 'Ведём проект последовательно: от первичного обследования до запуска системы и поддержки в эксплуатации.',
+      copy: 'Начинаем со счетов за электричество и осмотра объекта. Так мы узнаём, сколько энергии вам нужно и сколько панелей можно разместить.',
+      projects: 'Посмотреть проекты',
       items: [
         {
-          icon: 'faq-settings',
           title: 'Обследование объекта',
           copy: 'Изучаем потребление, крышу или доступную площадь и задачи проекта.'
         },
         {
-          icon: 'file',
           title: 'Расчёт и проектирование',
           copy: 'Определяем мощность системы, ожидаемую выработку и состав оборудования.'
         },
         {
-          icon: 'shield-check',
           title: 'Монтаж и запуск',
-          copy: 'Выполняем установку, подключение и ввод системы в эксплуатацию.'
+          copy: 'Устанавливаем панели, подключаем оборудование и проверяем работу станции.'
         },
         {
-          icon: 'chart-bars',
           title: 'Мониторинг и поддержка',
-          copy: 'Контролируем работу системы и поддерживаем её в период эксплуатации.'
+          copy: 'Следим за выработкой станции и помогаем разобраться, если она снизилась.'
         }
       ]
     },
     finalCta: {
-      eyebrow: 'ЕСТЬ ПРОЕКТ?',
       title: 'Начнём с расчёта',
-      copy: 'Расскажите о вашем доме, бизнесе или планируемом объекте. Мы оценим исходные данные и предложим солнечное решение, соответствующее вашему проекту.',
+      copy: 'Выберите регион и укажите сумму счёта или расход за месяц. Калькулятор покажет примерную мощность и стоимость станции.',
       primary: 'Получить расчёт',
       secondary: 'Связаться с нами'
     }
@@ -259,100 +220,70 @@ const aboutPageCopy = {
     hero: {
       titleLead: 'Մեր մասին',
       titleAccent: 'YOUR ENERGY',
-      eyebrow: 'ԱՐԵՎԱՅԻՆ ԷՆԵՐԳԵՏԻԿԱ · ՀԱՅԱՍՏԱՆ',
-      copy: 'Արևային էներգիայի նախագծում և իրականացում Հայաստանում՝ մասնավոր տների և բիզնեսի համար։',
+      copy: 'Հայաստանում նախագծում և տեղադրում ենք արևային կայաններ տների և ձեռնարկությունների համար։',
       signals: [
-        { icon: 'faq-settings', title: 'Ինժեներական', copy: 'մոտեցում' },
-        { icon: 'chart-bars', title: 'Հասկանալի', copy: 'լուծումներ' },
-        { icon: 'shield-check', title: 'Պատասխանատու', copy: 'իրականացում' }
-      ]
-    },
-    intro: {
-      eyebrow: 'YOURENERGY',
-      titleLead: 'Ի՞նչ է',
-      titleAccent: 'YOUR ENERGY-ը',
-      copy: 'YOURENERGY-ն արևային էներգետիկայի ընկերություն է Հայաստանում, որը նախագծում և իրականացնում է արևային համակարգեր մասնավոր տների և բիզնեսի համար։',
-      copySecond:
-        'Մեկ գործընթացում միավորում ենք օբյեկտի գնահատումը, հաշվարկը, սարքավորումների ընտրությունը, նախագծումը, մոնտաժը, գործարկումը և հետագա աջակցությունը։',
-      copyThird:
-        'Յուրաքանչյուր լուծում ընտրում ենք իրական սպառման, օբյեկտի տեխնիկական հնարավորությունների և հաճախորդի նպատակների հիման վրա։',
-      factsTitle: 'Նախագծի հիմքում',
-      facts: [
-        { label: 'Օբյեկտ', value: 'Մասնավոր տուն կամ բիզնես' },
-        { label: 'Լուծման հիմք', value: 'Սպառում և տեխնիկական պայմաններ' },
-        { label: 'Արդյունք', value: 'Նախագծված և գործարկված համակարգ' }
+        { icon: 'chart-bars', title: 'Հաշվարկ', copy: 'ըստ սպառման' },
+        { icon: 'faq-settings', title: 'Տեղադրում', copy: 'և միացում' },
+        { icon: 'shield-check', title: 'Աջակցություն', copy: 'գործարկումից հետո' }
       ]
     },
     certification: {
-      eyebrow: 'ՀԱՎԱՍՏԱԳՐՈՒՄ ԵՎ ՓՈՐՁ',
-      title: 'Մասնագիտական փորձ՝ հաստատված իրական աշխատանքով',
-      copy: 'Մենք աշխատում ենք արտադրողների տեխնիկական պահանջներին համապատասխան, զարգացնում ենք մասնագիտական փորձը և յուրաքանչյուր նախագիծ կառուցում հաշվարկված ինժեներական որոշումների վրա։',
+      title: 'LONGi-ի հավաստագիրը',
+      copy: 'LONGi-ն Your Energy-ին հավաստագիր է տրամադրել՝ որպես Հայաստանում իր լիազորված տեղադրող։ Այն վերաբերում է LONGi-ի արևային վահանակների ամբողջ տեսականուն։',
       ...gallery.hy
     },
     company: company.hy,
     partners: {
-      eyebrow: 'ՄԵՐ ԳՈՐԾԸՆԿԵՐՆԵՐԸ',
-      title: 'Միջազգային բրենդներ և ֆինանսական գործընկերներ',
-      copy: 'Համագործակցում ենք արևային տեխնոլոգիաների արտադրողների և ֆինանսական կազմակերպությունների հետ՝ նախագծի համար համապատասխան լուծում ընտրելու նպատակով։',
+      title: 'Մեր գործընկերները',
       items: [
         {
           name: 'LONGi',
-          detail: 'Authorized Installer',
-          subdetail: 'Բարձր արդյունավետության արևային մոդուլներ',
-          logo: partnerLogos.longi,
-          tone: 'light'
+          detail: 'Բարձր արդյունավետության արևային մոդուլներ',
+          logo: partnerLogos.longi
         },
         {
           name: 'SolaX Power',
           detail: 'Ինվերտորներ և էներգիայի կուտակման համակարգեր',
-          logo: partnerLogos.solax,
-          tone: 'dark'
+          logo: partnerLogos.solax
         },
         {
           name: 'ACBA Leasing',
           detail: 'Արևային նախագծերի լիզինգային ֆինանսավորում',
-          logo: partnerLogos.acba,
-          tone: 'navy'
+          logo: partnerLogos.acba
         },
         {
           name: 'Armenian Leasing',
           detail: 'Արևային նախագծերի լիզինգային ֆինանսավորում',
-          logo: partnerLogos.armenian,
-          tone: 'light'
+          logo: partnerLogos.armenian
         }
       ]
     },
     principles: {
-      eyebrow: 'ՄԵՐ ՄՈՏԵՑՈՒՄԸ',
       title: 'Ինչպես ենք աշխատում',
-      copy: 'Նախագիծն իրականացնում ենք հաջորդաբար՝ նախնական ուսումնասիրությունից մինչև համակարգի գործարկում և շահագործման աջակցություն։',
+      copy: 'Սկսում ենք էլեկտրաէներգիայի հաշիվներից և տեղանքի զննումից։ Պարզում ենք, թե որքան էներգիա է ձեզ անհրաժեշտ և քանի վահանակ կարող ենք տեղադրել։',
+      projects: 'Դիտել նախագծերը',
       items: [
         {
-          icon: 'faq-settings',
           title: 'Օբյեկտի ուսումնասիրություն',
           copy: 'Ուսումնասիրում ենք սպառումը, տանիքը կամ հասանելի տարածքը և նախագծի նպատակները։'
         },
         {
-          icon: 'file',
           title: 'Հաշվարկ և նախագծում',
           copy: 'Որոշում ենք համակարգի հզորությունը, սպասվող արտադրությունը և սարքավորումների կազմը։'
         },
         {
-          icon: 'shield-check',
           title: 'Մոնտաժ և գործարկում',
           copy: 'Իրականացնում ենք տեղադրումը, միացումը և համակարգի գործարկումը։'
         },
         {
-          icon: 'chart-bars',
           title: 'Մոնիթորինգ և աջակցություն',
           copy: 'Վերահսկում ենք համակարգի աշխատանքը և աջակցում շահագործման ընթացքում։'
         }
       ]
     },
     finalCta: {
-      eyebrow: 'ՈՒՆԵ՞Ք ՆԱԽԱԳԻԾ',
       title: 'Եկեք սկսենք հաշվարկից',
-      copy: 'Պատմեք Ձեր տան, բիզնեսի կամ նախատեսվող նախագծի մասին։ Կգնահատենք ելակետային տվյալները և կառաջարկենք Ձեր օբյեկտին համապատասխան արևային լուծում։',
+      copy: 'Ընտրեք տարածաշրջանը և նշեք ամսական վճարի չափը կամ սպառումը։ Հաշվիչը ցույց կտա կայանի մոտավոր հզորությունն ու արժեքը։',
       primary: 'Ստանալ հաշվարկ',
       secondary: 'Կապվել մեզ հետ'
     }
@@ -367,100 +298,70 @@ const aboutPageCopy = {
     hero: {
       titleLead: 'About',
       titleAccent: 'YOUR ENERGY',
-      eyebrow: 'SOLAR ENERGY · ARMENIA',
-      copy: 'Solar energy system design and delivery in Armenia for private homes and businesses.',
+      copy: 'We design and install solar systems for homes and businesses across Armenia.',
       signals: [
-        { icon: 'faq-settings', title: 'Engineering', copy: 'approach' },
-        { icon: 'chart-bars', title: 'Clear', copy: 'solutions' },
-        { icon: 'shield-check', title: 'Responsible', copy: 'delivery' }
-      ]
-    },
-    intro: {
-      eyebrow: 'YOURENERGY',
-      titleLead: 'What is',
-      titleAccent: 'YOUR ENERGY?',
-      copy: 'YOURENERGY is a solar energy company in Armenia that designs and delivers solar power systems for private homes and businesses.',
-      copySecond:
-        'We bring site assessment, system sizing, equipment selection, engineering, installation, commissioning and ongoing support into one process.',
-      copyThird:
-        "Every solution is selected around actual energy use, the property's technical potential and the client's goals.",
-      factsTitle: 'What shapes the project',
-      facts: [
-        { label: 'Property', value: 'Private home or business' },
-        { label: 'Decision basis', value: 'Energy use and technical conditions' },
-        { label: 'Outcome', value: 'A designed and commissioned system' }
+        { icon: 'chart-bars', title: 'Sizing', copy: 'based on usage' },
+        { icon: 'faq-settings', title: 'Installation', copy: 'and connection' },
+        { icon: 'shield-check', title: 'Support', copy: 'after start-up' }
       ]
     },
     certification: {
-      eyebrow: 'CERTIFICATION & EXPERIENCE',
-      title: 'Professional experience backed by real work',
-      copy: "We work in accordance with manufacturers' technical requirements, develop our expertise and build every project on informed engineering decisions.",
+      title: 'LONGi certification',
+      copy: 'LONGi certified Your Energy as an authorised installer in Armenia. The certificate covers the full range of LONGi solar modules.',
       ...gallery.en
     },
     company: company.en,
     partners: {
-      eyebrow: 'OUR PARTNERS',
-      title: 'International brands and financial partners',
-      copy: 'We work with solar technology manufacturers and financial organizations to select the right solution for each project.',
+      title: 'Our partners',
       items: [
         {
           name: 'LONGi',
-          detail: 'Authorized Installer',
-          subdetail: 'High-efficiency solar modules',
-          logo: partnerLogos.longi,
-          tone: 'light'
+          detail: 'High-efficiency solar modules',
+          logo: partnerLogos.longi
         },
         {
           name: 'SolaX Power',
           detail: 'Inverters and energy storage systems',
-          logo: partnerLogos.solax,
-          tone: 'dark'
+          logo: partnerLogos.solax
         },
         {
           name: 'ACBA Leasing',
           detail: 'Leasing solutions for solar projects',
-          logo: partnerLogos.acba,
-          tone: 'navy'
+          logo: partnerLogos.acba
         },
         {
           name: 'Armenian Leasing',
           detail: 'Leasing solutions for solar projects',
-          logo: partnerLogos.armenian,
-          tone: 'light'
+          logo: partnerLogos.armenian
         }
       ]
     },
     principles: {
-      eyebrow: 'OUR APPROACH',
       title: 'How we work',
-      copy: 'We move the project forward step by step, from the initial site review to commissioning and operational support.',
+      copy: 'We start with your electricity bills and a visit to the site. That tells us how much energy you use and how many panels will fit.',
+      projects: 'Explore our projects',
       items: [
         {
-          icon: 'faq-settings',
           title: 'Site assessment',
           copy: 'We review energy use, the roof or available area, and the project goals.'
         },
         {
-          icon: 'file',
           title: 'Sizing and design',
           copy: 'We determine system capacity, expected production and the equipment configuration.'
         },
         {
-          icon: 'shield-check',
           title: 'Installation and commissioning',
           copy: 'We install, connect and commission the solar system.'
         },
         {
-          icon: 'chart-bars',
           title: 'Monitoring and support',
           copy: 'We monitor system performance and support its operation.'
         }
       ]
     },
     finalCta: {
-      eyebrow: 'HAVE A PROJECT?',
       title: 'Start with an estimate',
-      copy: 'Tell us about your home, business or planned project. We will review the initial information and propose a solar solution suited to your property and goals.',
+      copy: 'Select your region and enter your monthly bill or electricity use to estimate the size and cost of your system.',
       primary: 'Get an estimate',
       secondary: 'Contact us'
     }

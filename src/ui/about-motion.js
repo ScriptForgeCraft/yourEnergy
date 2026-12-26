@@ -23,32 +23,6 @@ const initReveal = (page) => {
   items.forEach((item) => observer.observe(item));
 };
 
-const initPrinciplesSequence = (page) => {
-  const section = page.querySelector('[data-about-principles]');
-  if (!section) return;
-
-  const reveal = () => section.classList.add('is-principles-visible');
-
-  if (reducedMotion() || typeof IntersectionObserver === 'undefined') {
-    reveal();
-    return;
-  }
-
-  section.classList.add('about-principles--motion-ready');
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        reveal();
-        observer.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.18, rootMargin: '0px 0px -8% 0px' }
-  );
-
-  observer.observe(section);
-};
-
 const initHeroParallax = (page) => {
   if (reducedMotion()) return;
 
@@ -103,7 +77,7 @@ const initCertificationLightbox = (page) => {
     currentIndex = (index + items.length) % items.length;
     const item = items[currentIndex];
 
-    image.src = item.dataset.src ?? '';
+    image.src = item.href;
     image.alt = item.dataset.alt ?? '';
     caption.textContent = item.dataset.caption ?? '';
   };
@@ -113,7 +87,10 @@ const initCertificationLightbox = (page) => {
   };
 
   items.forEach((item, index) => {
-    item.addEventListener('click', () => {
+    item.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey)
+        return;
+      event.preventDefault();
       showItem(index);
       lightbox.showModal();
     });
@@ -142,7 +119,6 @@ export const initAboutMotion = () => {
   if (!page) return;
 
   initReveal(page);
-  initPrinciplesSequence(page);
   initHeroParallax(page);
   initCertificationLightbox(page);
 };

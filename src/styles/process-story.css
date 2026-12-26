@@ -77,18 +77,6 @@
   will-change: transform;
 }
 
-.process-stage__ambient::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.23;
-  background-image:
-    linear-gradient(#ffffff08 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff08 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(circle at 70% 45%, #000, transparent 68%);
-}
-
 .process-stage__ambient > span {
   position: absolute;
   border-radius: 50%;

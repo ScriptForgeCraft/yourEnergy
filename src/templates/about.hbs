@@ -40,12 +40,12 @@
         </div>
         <div class='about-hero__veil' aria-hidden='true'></div>
         <div class='container about-hero__layout'>
-          <div class='about-hero__copy' data-about-reveal>
+          <div class='about-hero__copy'>
             <h1 id='about-hero-title'>{{aboutPage.hero.titleLead}} <mark>{{aboutPage.hero.titleAccent}}</mark></h1>
             <p>{{aboutPage.hero.copy}}</p>
-            <div class='about-hero__actions'>
+            <div class='about-actions'>
               <a class='button' href='{{calculatorHref}}'>{{aboutPage.finalCta.primary}} <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
-              <a class='about-hero__text-link' href='{{contactsHref}}'>{{aboutPage.finalCta.secondary}} <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
+              <a class='about-link' href='{{contactsHref}}'>{{aboutPage.finalCta.secondary}} <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
             </div>
             <ul class='about-hero__signals' role='list'>
               {{#each aboutPage.hero.signals}}
@@ -56,145 +56,99 @@
               {{/each}}
             </ul>
           </div>
-          <aside class='about-hero__route' data-about-reveal aria-labelledby='about-route-title'>
-            <h2 id='about-route-title'>{{aboutPage.principles.title}}</h2>
-            <ol>
-              {{#each aboutPage.principles.items}}
-                <li>
-                  <span class='about-hero__route-number'>{{add @index 1}}</span>
-                  <span><b>{{title}}</b><em>{{copy}}</em></span>
-                </li>
-              {{/each}}
-            </ol>
-          </aside>
         </div>
       </section>
 
-      <section class='about-intro about-section' aria-labelledby='about-intro-title'>
-        <div class='container about-intro__grid'>
-          <div class='about-copy' data-about-reveal>
-            <h2 id='about-intro-title'>{{aboutPage.intro.titleLead}} <mark>{{aboutPage.intro.titleAccent}}</mark></h2>
-            <p>{{aboutPage.intro.copy}}</p>
-            <p>{{aboutPage.intro.copySecond}}</p>
-            <p>{{aboutPage.intro.copyThird}}</p>
-          </div>
-          <aside class='about-intro__facts' data-about-reveal>
-            <div class='about-intro__facts-head'>
-              <span class='about-intro__facts-icon'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#sun'></use></svg></span>
-              <span>{{aboutPage.intro.factsTitle}}</span>
-            </div>
-            <dl>
-              {{#each aboutPage.intro.facts}}
-                <div>
-                  <dt>{{label}}</dt>
-                  <dd>{{value}}</dd>
-                </div>
-              {{/each}}
-            </dl>
-          </aside>
-        </div>
-      </section>
-
-      <section class='about-principles about-section' data-about-principles aria-labelledby='about-principles-title'>
-        <div class='container'>
-          <div class='about-copy about-principles__head' data-about-reveal>
+      <section class='about-section' aria-labelledby='about-principles-title'>
+        <div class='container about-columns'>
+          <div class='about-copy'>
             <h2 id='about-principles-title'>{{aboutPage.principles.title}}</h2>
             <p>{{aboutPage.principles.copy}}</p>
+            <a class='about-link' href='{{navLinks.projects}}'>{{aboutPage.principles.projects}} <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
           </div>
-          <div class='about-principles__journey' aria-hidden='true'>
-            <svg viewBox='0 0 1000 120' preserveAspectRatio='none' focusable='false'>
-              <path class='about-principles__journey-line' d='M0 80H125C190 80 190 18 250 18S310 80 375 80S440 18 500 18S560 80 625 80S690 18 750 18S810 80 875 80H1000'></path>
-            </svg>
-          </div>
-          <div class='about-principles__grid'>
+          <ol class='about-steps' role='list'>
             {{#each aboutPage.principles.items}}
-              <article class='about-principle'>
-                <span class='about-principle__number' aria-hidden='true'></span>
-                <span class='about-principle__icon'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#{{icon}}'></use></svg></span>
+              <li>
+                <span aria-hidden='true'></span>
                 <div><h3>{{title}}</h3><p>{{copy}}</p></div>
-              </article>
+              </li>
             {{/each}}
-          </div>
+          </ol>
         </div>
       </section>
 
       <section class='about-certification about-section' aria-labelledby='about-certification-title'>
         <div class='container about-certification__layout'>
-          <div class='about-certification__head' data-about-reveal>
-            <div class='about-copy'>
-              <h2 id='about-certification-title'>{{aboutPage.certification.title}}</h2>
-              <p>{{aboutPage.certification.copy}}</p>
+          {{#with aboutPage.certification}}
+            {{#with items.[0]}}
+              <a class='about-certification__photo' href='{{image}}' data-about-certification-item data-alt='{{alt}}' data-caption='{{caption}}' aria-label='{{../openImage}} · {{caption}}'>
+                <img src='{{image}}' alt='{{alt}}' width='853' height='1280' loading='lazy' decoding='async' />
+              </a>
+            {{/with}}
+            <div class='about-copy' data-about-reveal>
+              <h2 id='about-certification-title'>{{title}}</h2>
+              <p>{{copy}}</p>
+              <div class='about-certification__links'>
+                {{#each items}}
+                  {{#unless @first}}
+                    <a class='about-link' href='{{image}}' data-about-certification-item data-alt='{{alt}}' data-caption='{{caption}}'>
+                      <span>{{caption}}</span>
+                      <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg>
+                    </a>
+                  {{/unless}}
+                {{/each}}
+              </div>
             </div>
-          </div>
-          <div class='about-certification__gallery'>
-            {{#each aboutPage.certification.items}}
-              <button class='about-certification__gallery-item about-certification__gallery-item--{{layout}}' type='button' data-about-reveal data-about-certification-item data-src='{{image}}' data-alt='{{alt}}' data-caption='{{caption}}' aria-label='{{../aboutPage.certification.openImage}}: {{caption}}'>
-                <img src='{{image}}' alt='{{alt}}' loading='lazy' decoding='async' />
-                <span>{{caption}}</span>
-              </button>
-            {{/each}}
-          </div>
+          {{/with}}
         </div>
       </section>
 
       <section class='about-partners about-section' aria-labelledby='about-partners-title'>
-        <div class='container about-partners__head' data-about-reveal>
-          <div class='about-copy'>
-            <h2 id='about-partners-title'>{{aboutPage.partners.title}}</h2>
-            <p>{{aboutPage.partners.copy}}</p>
-          </div>
-        </div>
         <div class='container'>
-          <div class='about-partners__track'>
+          <h2 id='about-partners-title'>{{aboutPage.partners.title}}</h2>
+          <ul class='about-partners__list' role='list'>
             {{#each aboutPage.partners.items}}
-              <article class='about-partner-card' data-about-reveal>
-                <div class='about-partner-card__logo about-partner-card__logo--{{tone}}'><img src='{{logo}}' alt='{{name}}' loading='lazy' decoding='async' /></div>
-                <div><strong>{{name}}</strong><span>{{detail}}</span>{{#if subdetail}}<small>{{subdetail}}</small>{{/if}}</div>
-              </article>
+              <li>
+                <img src='{{logo}}' alt='' loading='lazy' decoding='async' />
+                <div><h3>{{name}}</h3><p>{{detail}}</p></div>
+              </li>
             {{/each}}
-          </div>
+          </ul>
         </div>
       </section>
 
       <section class='about-company about-section' aria-labelledby='about-company-title'>
-        <div class='container about-company__layout'>
-          <div class='about-copy about-company__copy' data-about-reveal>
+        <div class='container about-columns'>
+          <div class='about-copy'>
             <h2 id='about-company-title'>{{aboutPage.company.title}}</h2>
             <p>{{aboutPage.company.copy}}</p>
           </div>
-          <article class='about-company-record' data-about-reveal>
-            <div class='about-company-record__top'>
-              <span class='about-company-record__seal'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#shield-check'></use></svg></span>
-              <p>{{aboutPage.company.recordLabel}}</p>
-            </div>
-            <dl>{{#each aboutPage.company.facts}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>
-            <div class='about-company-record__address'><span>{{aboutPage.company.addressLabel}}</span><strong>{{aboutPage.company.address}}</strong></div>
-            <footer><span>{{aboutPage.company.source}}</span><span>{{aboutPage.company.verification}}</span></footer>
-          </article>
+          <div class='about-company__details'>
+            <dl aria-label='{{aboutPage.company.recordLabel}}'>
+              {{#each aboutPage.company.facts}}
+                <div><dt>{{label}}</dt><dd>{{value}}</dd></div>
+              {{/each}}
+              <div><dt>{{aboutPage.company.addressLabel}}</dt><dd>{{aboutPage.company.address}}</dd></div>
+            </dl>
+            <p>{{aboutPage.company.source}} {{aboutPage.company.verification}}</p>
+          </div>
         </div>
       </section>
 
       <section class='about-cta about-section' aria-labelledby='about-cta-title'>
+        <div class='about-cta__media' aria-hidden='true'>
+          <picture>
+            <source type='image/avif' srcset='/images/about-cta-background-1024.avif 1024w, /images/about-cta-background-1600.avif 1600w' sizes='100vw' />
+            <source type='image/webp' srcset='/images/about-cta-background-1024.webp 1024w, /images/about-cta-background-1600.webp 1600w' sizes='100vw' />
+            <img src='/images/about-cta-background-1600.jpg' width='1600' height='900' alt='' loading='lazy' decoding='async' />
+          </picture>
+        </div>
         <div class='container'>
-          <div class='about-cta__content' data-about-reveal>
-            <div class='about-cta__media' aria-hidden='true'>
-              <picture>
-                <source type='image/avif' srcset='/images/about-cta-background-1024.avif 1024w, /images/about-cta-background-1600.avif 1600w' sizes='100vw' />
-                <source type='image/webp' srcset='/images/about-cta-background-1024.webp 1024w, /images/about-cta-background-1600.webp 1600w' sizes='100vw' />
-                <img src='/images/about-cta-background-1600.jpg' width='1600' height='900' alt='' loading='lazy' decoding='async' />
-              </picture>
-            </div>
-            <div class='about-cta__veil' aria-hidden='true'></div>
-            <div>
-              <h2 id='about-cta-title'>{{aboutPage.finalCta.title}}</h2>
-            </div>
-            <div class='about-cta__conversion'>
-              <p>{{aboutPage.finalCta.copy}}</p>
-              <div class='about-cta__actions'>
-                <a class='button button--navy' href='{{calculatorHref}}'>{{aboutPage.finalCta.primary}} <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
-                <a class='about-cta__outline' href='{{contactsHref}}'>{{aboutPage.finalCta.secondary}} <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
-              </div>
-            </div>
+          <h2 id='about-cta-title'>{{aboutPage.finalCta.title}}</h2>
+          <p>{{aboutPage.finalCta.copy}}</p>
+          <div class='about-actions'>
+            <a class='button' href='{{calculatorHref}}'>{{aboutPage.finalCta.primary}} <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
+            <a class='about-link' href='{{contactsHref}}'>{{aboutPage.finalCta.secondary}} <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
           </div>
         </div>
       </section>
@@ -203,7 +157,7 @@
     <dialog class='about-lightbox' data-about-lightbox aria-label='{{aboutPage.certification.galleryTitle}}'>
       <button class='about-lightbox__close' type='button' data-about-lightbox-close aria-label='{{aboutPage.certification.closeImage}}'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#close'></use></svg></button>
       <button class='about-lightbox__direction about-lightbox__direction--previous' type='button' data-about-lightbox-previous aria-label='{{aboutPage.certification.previousImage}}'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-left'></use></svg></button>
-      <img src='' alt='' data-about-lightbox-image />
+      <img alt='' data-about-lightbox-image />
       <p data-about-lightbox-caption></p>
       <button class='about-lightbox__direction about-lightbox__direction--next' type='button' data-about-lightbox-next aria-label='{{aboutPage.certification.nextImage}}'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></button>
     </dialog>
