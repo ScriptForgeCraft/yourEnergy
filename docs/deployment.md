@@ -17,8 +17,10 @@ the repository or a `VITE_*` variable.
 ## Live calculator checks
 
 - [ ] On `/calculator/`, select a region and enter either monthly kWh or a
-      bill with the tariff shown on that bill. Confirm the Quick request returns a
-      regional preliminary result.
+      monthly bill. Confirm Quick returns a preliminary regional estimate, identifies
+      its source and preserves the estimate when opening the monthly breakdown.
+      Check that the Atlas fallback works for an upstream outage while a
+      property-level failure remains visible.
 - [ ] If the cache binding or salt is absent, confirm the page says analysis is
       unavailable and does not show example PVGIS figures.
 - [ ] Switch to Professional on `/calculator/?mode=pro`, select a point or

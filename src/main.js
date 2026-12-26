@@ -12,17 +12,13 @@ const readConfig = (selector = '#page-config, #home-page-config') => {
   }
 };
 
-const config = readConfig();
+export const config = readConfig();
 const processConfig = readConfig('#process-page-config');
 const contactConfig = readConfig('#contact-page-config');
 
 initNavigation();
 initScrollers();
 initServiceWorker();
-
-if (document.querySelector('[data-home-hero]')) {
-  void import('./ui/home-motion.js').then(({ initHomeMotion }) => initHomeMotion({ config }));
-}
 
 const processStory = document.querySelector('[data-process-story]');
 
@@ -32,6 +28,11 @@ if (processStory) {
   const loadProcessStory = () => {
     if (storyStarted) return;
     storyStarted = true;
+    // Keep offscreen photographs out of the initial transfer. Decorative
+    // frames inherit the same prefetch distance as the story itself.
+    for (const frame of processStory.querySelectorAll('template[data-process-picture]')) {
+      frame.replaceWith(frame.content.cloneNode(true));
+    }
     void Promise.all([
       import('./ui/process-story.js'),
       import('./ui/process-inspection-overlay.js')

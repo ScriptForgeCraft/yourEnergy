@@ -36,7 +36,7 @@ const normalizeMonthlyProfile = (value) => {
   if (!Array.isArray(value)) return { profile: null, issue: null };
   if (value.length !== MONTHS_PER_YEAR) return { profile: null, issue: 'MONTHLY_PROFILE_LENGTH' };
 
-  const profile = value.map((item) => getCalculatorInputNumber(item, 'monthlyProfileKwh'));
+  const profile = Array.from(value, (item) => getCalculatorInputNumber(item, 'monthlyProfileKwh'));
   if (profile.some((item) => item === null)) {
     return { profile: null, issue: 'MONTHLY_PROFILE_INVALID' };
   }

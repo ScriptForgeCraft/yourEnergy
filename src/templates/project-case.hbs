@@ -40,31 +40,18 @@
               <p class='project-case__category'>{{projectCase.category}}</p>
               <p class='projects-location'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#map-pin'></use></svg>{{projectCase.location}}</p>
               <h1 id='project-case-title'>{{projectCase.title}}</h1>
-              <p class='project-case__intro'>{{projectCase.intro}}</p>
+              <dl class='case-facts'>{{#each projectCase.metrics}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>
               <a class='projects-primary-button' href='{{projectCase.calculatorHref}}'><span>{{projectCase.calculatorAction}}</span><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
             </div>
-            <figure class='project-case__photo'>
+            {{#if projectCase.hasImage}}<figure class='project-case__photo'>
               <picture><source type='image/avif' srcset='{{projectCase.avifSrcset}}' sizes='(max-width: 820px) 100vw, 50vw' /><source type='image/webp' srcset='{{projectCase.webpSrcset}}' sizes='(max-width: 820px) 100vw, 50vw' /><img src='/images/{{projectCase.image}}-{{projectCase.imageWidth}}.jpg' width='{{projectCase.imageWidth}}' height='{{projectCase.imageHeight}}' alt='{{projectCase.imageAlt}}' fetchpriority='high' decoding='async' /></picture>
-              <figcaption>{{projectCase.photoCaption}}</figcaption>
-            </figure>
+            </figure>{{/if}}
           </div>
         </div>
       </section>
 
-      <section class='project-case-results section' aria-labelledby='project-case-results-title'>
-        <div class='container'>
-          <h2 id='project-case-results-title'>{{projectCase.metricsTitle}}</h2>
-          <dl class='project-case__metrics'>{{#each projectCase.metrics}}<div><dt><span><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#{{icon}}'></use></svg></span>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>
-        </div>
-      </section>
-
-      <section class='project-case-record section' aria-labelledby='project-case-record-title'>
-        <div class='container'>
-          <div class='project-case-record__heading'><h2 id='project-case-record-title'>{{projectCase.recordsTitle}}</h2></div>
-          <dl class='project-case__record'>{{#each projectCase.records}}<div><dt>{{label}}</dt><dd>{{value}}<p>{{note}}</p></dd></div>{{/each}}</dl>
-          <aside class='project-case__disclosure' aria-labelledby='project-case-disclosure-title'><h2 id='project-case-disclosure-title'>{{projectCase.disclosureTitle}}</h2><p>{{projectCase.disclosure}}</p></aside>
-        </div>
-      </section>
+      <div class='container case-note'><aside class='project-case__disclosure' aria-labelledby='project-case-disclosure-title'><h2 id='project-case-disclosure-title'>{{projectCase.disclosureTitle}}</h2><p>{{projectCase.disclosure}}</p></aside>
+      </div>
     </main>
     {{> site-footer}}
     <script type='module' src='/src/main.js'></script>

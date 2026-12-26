@@ -6,14 +6,14 @@ import { siteRoot } from '../scripts/build/paths.mjs';
 import { resolve } from 'node:path';
 import { equipmentImageUrl, equipmentImageSrcset } from '../src/config/equipment-images.js';
 
-test('each locale has an error document with indexing allowed and no missing navigation runtime', async () => {
+test('each locale has an error document with indexing excluded and no missing navigation runtime', async () => {
   const pages = await createPageRegistry();
   assert.equal(pages.filter(({ kind }) => kind === 'not-found').length, 3);
   for (const page of pages) {
     const html = await readFile(resolve(siteRoot, page.file), 'utf8');
-    assert.doesNotMatch(html, /name=['"]robots['"][^>]*noindex/u, page.path);
+    assert.equal(/name=['"]robots['"][^>]*noindex/u.test(html), !page.indexable, page.path);
     if (html.includes('data-mobile-menu'))
-      assert.match(html, /src='\/src\/(?:main|equipment)\.js'/u, page.path);
+      assert.match(html, /src='\/src\/(?:main|equipment|home)\.js'/u, page.path);
   }
 });
 

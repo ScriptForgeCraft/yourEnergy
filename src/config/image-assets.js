@@ -6,7 +6,13 @@ export const RESPONSIVE_IMAGE_ASSETS = [
     name: `hero-time-${hour}`,
     source: `home/hero/hero-time-${hour}`,
     widths: [640, 1024, 1600],
-    quality: 90
+    quality: 84,
+    // Keep the roof at the same position as object-position: 83% on phones.
+    mobile: {
+      crop: { left: 494, top: 0, width: 1076, height: 941 },
+      widths: [480, 800, 1024],
+      quality: 78
+    }
   })),
   {
     name: 'quick-calculator-sunset',
@@ -55,6 +61,7 @@ export const RESPONSIVE_IMAGE_ASSETS = [
   ...['arabkir', 'abovyan', 'vagharshapat', 'ararat'].map((place) => ({
     name: `project-${place}`,
     source: `projects/project-${place}`,
+    quality: 76,
     widths: place === 'arabkir' ? [480, 800, 1200] : [480, 800]
   })),
   ...PROCESS_IMAGE_ASSETS,
@@ -74,5 +81,12 @@ export const RESPONSIVE_IMAGE_ASSETS = [
     ]
   }
 ];
+
+// One canonical original may have an additional composition for small screens.
+export const RESPONSIVE_IMAGE_VARIANTS = RESPONSIVE_IMAGE_ASSETS.flatMap((asset) =>
+  asset.mobile
+    ? [asset, { name: asset.name + '-mobile', source: asset.source, ...asset.mobile }]
+    : [asset]
+);
 
 export const IMAGE_FORMATS = ['avif', 'webp', 'jpg'];

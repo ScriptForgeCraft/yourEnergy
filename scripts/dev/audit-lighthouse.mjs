@@ -26,7 +26,8 @@ const pages = [...registry, ...professionalCalculatorPages].filter(
   (page) =>
     (page.indexable || page.kind === 'calculator-pro-mode' || args.has('include-noindex')) &&
     (!args.get('locale') || page.locale === args.get('locale')) &&
-    (!requestedKinds || requestedKinds.includes(page.kind))
+    (!requestedKinds || requestedKinds.includes(page.kind)) &&
+    (!args.get('slug') || !page.slug || page.slug === args.get('slug'))
 );
 if (!pages.length)
   throw new Error(

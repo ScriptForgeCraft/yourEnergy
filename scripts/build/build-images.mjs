@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import sharp from 'sharp';
 import { compress as compressFont } from 'wawoff2';
-import { RESPONSIVE_IMAGE_ASSETS, IMAGE_FORMATS } from '../../src/config/image-assets.js';
+import { RESPONSIVE_IMAGE_VARIANTS, IMAGE_FORMATS } from '../../src/config/image-assets.js';
 import { projectRoot, publicRoot } from './paths.mjs';
 import { EQUIPMENT_IMAGE_WIDTHS, equipmentImageUrl } from '../../src/config/equipment-images.js';
 
@@ -71,29 +71,38 @@ for (const {
   source,
   widths,
   quality,
+  crop,
   legacyUrls = [],
   progressiveJpeg = true
-} of RESPONSIVE_IMAGE_ASSETS) {
+} of RESPONSIVE_IMAGE_VARIANTS) {
   if (assetIds.has(name)) throw new Error(`Duplicate asset ID: ${name}`);
   assetIds.add(name);
   const sourcePath = resolve(sourceDir, `${source}.png`);
   const bytes = await requireSource(sourcePath);
   for (const url of legacyUrls) await copyFile(sourcePath, claimOutput(url));
   const metadata = await sharp(bytes).metadata();
+  if (
+    crop &&
+    (crop.left + crop.width > metadata.width || crop.top + crop.height > metadata.height)
+  ) {
+    throw new Error('Crop exceeds source dimensions for ' + name);
+  }
+  const availableWidth = crop?.width ?? metadata.width;
   // Keep existing cache entries for the normal progressive-JPEG policy.
   // The process backdrop alone uses a non-progressive fallback, so only it
   // needs a new encoding cache key.
   const encoding = progressiveJpeg
     ? { widths, quality, sharp: sharp.versions, encoder: 3 }
     : { widths, quality, progressiveJpeg, sharp: sharp.versions, encoder: 4 };
+  if (crop) encoding.crop = crop;
   const digest = createHash('sha256').update(bytes).update(JSON.stringify(encoding)).digest('hex');
   const cache = resolve(cacheDir, digest);
   currentCache.add(digest);
   await mkdir(cache, { recursive: true });
   for (const width of widths) {
-    if (!metadata.width || width > metadata.width) {
+    if (!availableWidth || width > availableWidth) {
       throw new Error(
-        `${sourcePath}: preset requests ${width}px; original is ${metadata.width ?? 'unknown'}px. Upscaling is forbidden.`
+        `${sourcePath}: preset requests ${width}px; available width is ${availableWidth ?? 'unknown'}px. Upscaling is forbidden.`
       );
     }
     const names = IMAGE_FORMATS.map((extension) => `${name}-${width}.${extension}`);
@@ -107,7 +116,9 @@ for (const {
       )
     );
     if (!ready.every(Boolean)) {
-      const image = sharp(bytes).resize({ width, withoutEnlargement: true });
+      const image = sharp(bytes);
+      if (crop) image.extract(crop);
+      image.resize({ width, withoutEnlargement: true });
       const avifQuality = quality ?? 90;
       await Promise.all([
         image

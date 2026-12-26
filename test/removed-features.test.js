@@ -73,7 +73,11 @@ test('every project CTA generates a local project case route', async () => {
     /const projectHref = \(slug\) => projectCasePath\(content\.locale, slug\)/u
   );
   assert.match(generator, /href: projectHref\(item\.slug\)/u);
-  assert.match(generator, /featuredHref: projectHref\(FEATURED_PROJECT_CASE_SLUG\)/u);
+  const { siteRoot } = await import('../scripts/build/paths.mjs');
+  for (const prefix of ['', 'ru/', 'en/']) {
+    const html = await readFile(resolve(siteRoot, prefix + 'projects/index.html'), 'utf8');
+    assert.ok(html.includes("href='/" + prefix + 'projects/' + FEATURED_PROJECT_CASE_SLUG + "/'"));
+  }
   assert.match(projectsTemplate, /href='\{\{projectsPage\.featured\.href\}\}'/u);
   assert.match(projectsTemplate, /href='\{\{href\}\}'/u);
   assert.match(projectCaseTemplate, /\{\{> site-header\}\}/u);

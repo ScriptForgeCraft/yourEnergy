@@ -1,3 +1,4 @@
+import { validPhone } from '../../src/domain/phone.js';
 import { envBoolean, envString, providerTimeoutMs } from './config.js';
 import { ApiError, isApiError } from './http.js';
 import { fetchWithTimeout } from './provider.js';
@@ -13,7 +14,6 @@ const normalizeText = (value) =>
 
 const normalizeLocale = (value) => normalizeText(value).toLowerCase().split('-')[0];
 
-const validPhone = (value) => /^[+()\d\s-]{6,32}$/.test(value) && /\d/.test(value);
 const validEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const positiveNumber = (value, maximum) => {
   if (value === null || value === undefined || value === '') return null;

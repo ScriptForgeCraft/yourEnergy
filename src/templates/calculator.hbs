@@ -5,7 +5,7 @@
   <meta charset='UTF-8' />
   <meta name='viewport' content='width=device-width, initial-scale=1.0' />
   <meta name='theme-color' content='#071a2d' />
-  <meta name='robots' content='index,follow' />
+  <meta name='robots' content='noindex,follow' />
   <title>{{meta.title}}</title>
   <meta name='description' content='{{meta.description}}' />
   <meta property='og:type' content='website' />
@@ -50,7 +50,7 @@
       <section class='calculator-hero calculator-hero--professional section'>
         <div class='container calculator-hero__inner professional-hero__inner'>
           <div class='professional-hero__copy'>
-            <nav class='calculator-breadcrumb' aria-label='Breadcrumb'><a
+            <nav class='calculator-breadcrumb' aria-label='{{aria.breadcrumb}}'><a
                 href='{{calculatorHref}}'>{{toolShared.calculator}}</a><svg aria-hidden='true'>
                 <use href='/icons.svg#chevron-right'></use>
               </svg><span>{{modeControl.professional}}</span></nav>
@@ -64,7 +64,7 @@
                   1}}</span><strong>{{this}}</strong></button>{{/each}}</nav><a class='professional-quick-switch'
               data-calculator-mode='quick' href='{{calculatorHref}}'><svg aria-hidden='true'>
                 <use href='/icons.svg#zap'></use>
-              </svg><span><strong>{{modeControl.quick}}</strong><small>{{modeControl.quickCopy}}</small></span></a>
+              </svg><span><strong>{{modeControl.quick}}</strong></span></a>
           </div>
         </div>
       </section>

@@ -30,7 +30,7 @@
 .calculator-page--quick {
   background:
     linear-gradient(180deg, rgb(3 22 39 / 10%) 0%, rgb(3 22 39 / 10%) 48%, rgb(3 22 39 / 30%) 100%),
-    url('/images/quick-calculator-sunset-1600.jpg') center / cover fixed;
+    url('/images/quick-calculator-sunset-1600.avif') center / cover fixed;
 }
 
 .calculator-hero--quick .calculator-hero__inner {
@@ -69,38 +69,6 @@
 
 .calculator-hero--quick h1 + p {
   color: rgb(255 255 255 / 89%);
-}
-
-.calculator-hero--quick .calculator-mode-switch a {
-  border-color: rgb(255 255 255 / 36%);
-  color: #fff;
-  background: rgb(7 30 53 / 52%);
-  box-shadow: 0 12px 28px rgb(0 0 0 / 18%);
-  backdrop-filter: blur(9px);
-}
-
-.calculator-hero--quick .calculator-mode-switch a.is-active {
-  border-color: rgb(140 202 255 / 88%);
-  color: #fff;
-  background: rgb(20 94 174 / 66%);
-}
-
-.calculator-hero--quick .calculator-mode-switch__icon {
-  color: #fff;
-  background: rgb(255 255 255 / 14%);
-}
-
-.calculator-hero--quick .calculator-mode-switch a.is-active .calculator-mode-switch__icon {
-  color: #fff;
-  background: #167ef4;
-}
-
-.calculator-hero--quick .calculator-mode-switch__copy small {
-  color: rgb(255 255 255 / 78%);
-}
-
-.calculator-hero--quick .calculator-mode-switch {
-  margin-top: 1.25rem;
 }
 
 .quick-calculator__grid {
@@ -143,8 +111,8 @@
   place-items: center;
   border-radius: 999px;
   color: #fff;
-  background: linear-gradient(135deg, #1685ff, #0b68d4);
-  box-shadow: 0 8px 16px rgb(22 119 240 / 22%);
+  background: var(--color-ink);
+  box-shadow: 0 8px 16px rgb(26 32 38 / 22%);
   font-size: 1.15rem;
   font-weight: 850;
 }
@@ -175,7 +143,7 @@
 }
 
 .quick-estimated-consumption {
-  color: #617b92;
+  color: var(--color-secondary);
   font-size: 0.7rem;
   font-weight: 650;
 }
@@ -190,8 +158,8 @@
 
 .quick-calculator .quick-field select:focus,
 .quick-calculator .quick-field .input-with-unit:focus-within {
-  border-color: #1685ff;
-  box-shadow: 0 0 0 4px rgb(22 133 255 / 12%);
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 4px rgb(26 32 38 / 12%);
 }
 
 .quick-mode-fieldset {
@@ -226,8 +194,8 @@
   border: 1px solid #d8e5ef;
   border-radius: 0.9rem;
   padding: 0.85rem;
-  color: #29445f;
-  background: linear-gradient(145deg, #fff, #f7fbff);
+  color: var(--color-body);
+  background: #fff;
   cursor: pointer;
   transition:
     border-color 160ms ease,
@@ -250,7 +218,7 @@
 }
 
 .quick-mode-option strong {
-  color: #143353;
+  color: var(--color-ink);
   font-size: 0.93rem;
   line-height: 1.2;
 }
@@ -262,13 +230,13 @@
 }
 
 .quick-calculator .tool-form .quick-mode-option:has(input:checked) {
-  border-color: #1685ff;
-  background: linear-gradient(145deg, #fff, #eaf5ff);
-  box-shadow: inset 0 0 0 1px #1685ff;
+  border-color: var(--color-ink);
+  background: var(--color-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
 }
 
 .quick-calculator .tool-form .quick-mode-option:has(input:focus-visible) {
-  outline: 3px solid rgb(22 133 255 / 30%);
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }
 
@@ -287,7 +255,7 @@
 .quick-tariff-setting .text-link {
   border: 0;
   padding: 0;
-  color: #0877ef;
+  color: var(--color-ink);
   background: transparent;
   font: inherit;
   font-size: 0.78rem;
@@ -329,14 +297,14 @@
   border: 1px solid #cbddeb;
   border-radius: 999px;
   place-items: center;
-  color: #0b6ed5;
+  color: var(--color-ink);
   background: #f6fbff;
   cursor: pointer;
 }
 
 .quick-tariff-info-button:focus-visible,
 .quick-tariff-setting button:focus-visible {
-  outline: 3px solid rgb(22 133 255 / 30%);
+  outline: 3px solid rgb(26 32 38 / 30%);
   outline-offset: 2px;
 }
 
@@ -354,7 +322,7 @@
 }
 
 .quick-tariff-setting__summary strong {
-  color: #143353;
+  color: var(--color-ink);
   font-size: 0.9rem;
 }
 
@@ -377,7 +345,7 @@
   border: 1px solid #cadeed;
   border-radius: 0.85rem;
   padding: 1rem;
-  color: #29445f;
+  color: var(--color-body);
   background: #fff;
   box-shadow: 0 18px 40px rgb(13 48 80 / 18%);
 }
@@ -425,7 +393,7 @@
 
 .quick-tariff-options fieldset small {
   margin-top: 0.15rem;
-  color: #617b92;
+  color: var(--color-secondary);
   font-size: 0.7rem;
   font-weight: 500;
   line-height: 1.35;
@@ -439,7 +407,7 @@
 .quick-tariff-options .input-help,
 .quick-bill-kwh .input-help {
   margin: 0.4rem 0 0;
-  color: #617b92;
+  color: var(--color-secondary);
   font-size: 0.7rem;
   line-height: 1.4;
 }
@@ -473,7 +441,7 @@
 
 .quick-result__heading p:not(.result-kicker) {
   margin: 0.45rem 0 0;
-  color: #5a748e;
+  color: var(--color-secondary);
   font-size: 0.9rem;
   line-height: 1.4;
 }
@@ -516,8 +484,8 @@
   aspect-ratio: 1;
   place-items: center;
   border-radius: 999px;
-  color: #1784f2;
-  background: #e9f4ff;
+  color: var(--color-ink);
+  background: var(--color-subtle);
   font-size: 1.45rem;
   font-weight: 900;
 }
@@ -559,7 +527,7 @@
 
 .quick-result__metric dd {
   margin: 0;
-  color: #09264d;
+  color: var(--color-ink);
   font-size: clamp(1.05rem, 1.7vw, 1.38rem);
   font-weight: 900;
   letter-spacing: -0.035em;
@@ -568,7 +536,7 @@
 
 .quick-result__metric dt {
   margin-top: 0.3rem;
-  color: #59738d;
+  color: var(--color-secondary);
   font-size: 0.72rem;
   font-weight: 750;
   line-height: 1.25;
@@ -576,7 +544,7 @@
 
 .quick-result__notice {
   margin: 0.75rem 0 0;
-  color: #5a748e;
+  color: var(--color-secondary);
   font-size: 0.78rem;
   line-height: 1.4;
 }
@@ -619,13 +587,13 @@
   min-height: 0.35rem;
   align-self: end;
   border-radius: 0.32rem 0.32rem 0 0;
-  background: linear-gradient(180deg, #9fd7ff, #2188eb);
+  background: linear-gradient(180deg, #526474, #1b2a37);
   box-shadow: 0 -1px 0 rgb(255 255 255 / 48%) inset;
 }
 
 .quick-production__month {
   overflow: hidden;
-  color: #617b92;
+  color: var(--color-secondary);
   font-size: clamp(0.55rem, 0.76vw, 0.7rem);
   font-weight: 750;
   line-height: 1.2;

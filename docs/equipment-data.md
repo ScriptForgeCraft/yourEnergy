@@ -1,6 +1,6 @@
 # Equipment content and sources
 
-The showroom reads `src/data/equipment/showroom/equipment-data.json` and `solax-products.json` through `showroom/catalog.js`. Text, documents, highlights and A–E hotspots are data-driven; no product-specific HTML is required.
+The showroom reads `src/data/equipment/showroom/equipment-data.json` and `solax-products.json` through `showroom/catalog.js`. Each model has a static localized page under `/equipment/<id>/` with its own metadata and Product structured data. Old `?product=` links resolve through the rendered catalogue. Text, technical rows, documents and benefits are data-driven.
 
 ## Source provenance
 
@@ -36,5 +36,5 @@ The SolaX catalog was optimized from 53,842,700 to 20,519,107 bytes (144 dpi ima
 2. Add a unique `id`, existing `category`, brand/model, description, image, `datasheetPdf`, highlights, five hotspots, specs and documents to `showroom/equipment-data.json` or `showroom/solax-products.json`.
 3. Each document provides `label`, `url`, `type`, `language`, `pages` and `sizeLabel`. Use descriptive ASCII PDF filenames. Add `downloadLabel` for a price list and `documentsNote` where context is needed.
 4. Enable the category only when a real product is present. Missing warranty terms must use `warrantyNote`, not an invented guarantee.
-5. Add `imageNote` for illustrative renders; optional hotspot `position: {x, y}` uses percentages of the hotspot layer for a different product silhouette.
-6. Run `npm test`, `npm run lint`, `npm run build`, and `npm run verify:build`. Check card switching, all hotspots, fullscreen, documents and narrow-screen layout in the browser.
+5. Add `imageNote` for illustrative renders. Confirm that the source corresponds to the model and check the large preview.
+6. Run `npm test`, `npm run lint`, `npm run build`, and `npm run verify:build`. Check card switching, localized navigation, zoom, documents and narrow-screen layout in the browser.

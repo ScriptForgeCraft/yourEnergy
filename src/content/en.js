@@ -33,6 +33,7 @@ export default {
       'A preliminary residential solar calculation for Armenia: start with region and consumption, optionally refine the roof, then continue to a professional calculation.'
   },
   aria: {
+    breadcrumb: 'Breadcrumb',
     skip: 'Skip to main content',
     primaryNav: 'Primary navigation',
     mobileNav: 'Mobile navigation',
@@ -412,11 +413,11 @@ export default {
   },
   hero: {
     eyebrow: 'Manage your solar energy your way.',
-    titleLead: 'Take Control of',
-    titleMiddle: 'Solar Energy',
-    titleAccent: 'Your Way',
+    titleLead: 'Solar power',
+    titleMiddle: 'systems',
+    titleAccent: 'in Armenia',
     homeCopy:
-      'In a few steps, see your home’s solar potential, a preliminary system size and budget — plus expected savings when you enter your bill and consumption.',
+      'Enter your region and monthly bill or usage to estimate the system size and cost for your home.',
     calculatorCopy:
       'First choose and confirm a point manually, then see its solar potential. Roof and consumption data are only needed for the detailed estimate.',
     disclosure:
@@ -450,7 +451,7 @@ export default {
     dashboardNotePreliminary:
       'Preliminary calculation. Final parameters and price require an engineering review.',
     quickCalculator: {
-      title: 'Quick solar calculation',
+      title: 'What will a system cost?',
       region: 'Region',
       consumption: 'Average monthly consumption',
       consumptionUnit: 'kWh / month',
@@ -516,22 +517,10 @@ export default {
     disclosure:
       'Each preliminary result shows which data came from connected sources, was entered manually or is still missing. The examples on the page illustrate the result structure; your calculation is built from your own data.',
     items: [
-      {
-        icon: 'satellite',
-        title: 'Solar-resource data',
-        note: 'when the provider responds'
-      },
-      {
-        icon: 'calculator',
-        title: 'Tailored system',
-        note: 'from confirmed inputs'
-      },
-      { icon: 'support', title: 'Local engineering', note: 'for Armenia homes' },
-      {
-        icon: 'shield',
-        title: 'Clear conditions',
-        note: 'scope confirmed before work'
-      }
+      { title: 'Solar potential', note: 'Monthly production forecast', icon: 'satellite' },
+      { title: 'Cost', note: 'Equipment and installation', icon: 'calculator' },
+      { title: 'Roof conditions', note: 'Tilt, area and shading', icon: 'support' },
+      { title: 'Engineer review', note: 'Check the proposed system', icon: 'shield' }
     ]
   },
   journey: {

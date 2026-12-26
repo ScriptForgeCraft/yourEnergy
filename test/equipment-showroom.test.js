@@ -184,73 +184,53 @@ test('new products use sourced data and do not invent mounting warranty or curre
   assert.equal(data.products.filter(({ model }) => model === 'LR8-66HVD').length, 1);
 });
 
-test('equipment keeps a flat interactive hotspot layer and no pointer-follow parallax', async () => {
-  const css = await readFile(new URL('../src/styles/equipment.css', import.meta.url), 'utf8');
-  const js = await readFile(new URL('../src/ui/equipment-showroom.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(js, /addEventListener\(['"](?:mousemove|pointermove)/u);
-  assert.doesNotMatch(css, /preserve-3d|translateZ/u);
-  assert.match(css, /\.product-hotspots\s*\{[^}]*z-index:\s*2;/u);
-  assert.match(css, /\.product-hotspot\s*\{[^}]*pointer-events:\s*auto;/u);
-  assert.match(js, /link\.download = url\.split/u);
+test('every product has its own crawlable, localized static document', async () => {
+  for (const locale of ['hy', 'ru', 'en']) {
+    const folder = (locale === 'hy' ? '' : locale + '/') + 'equipment/';
+    const index = await readFile(
+      new URL('../.generated/site/' + folder + 'index.html', import.meta.url),
+      'utf8'
+    );
+    const { products } = createEquipmentCatalog(locale);
+    for (const product of products) {
+      const path = folder + product.id + '/';
+      assert.ok(index.includes("href='/" + path + "'"), path);
+      const html = await readFile(
+        new URL('../.generated/site/' + path + 'index.html', import.meta.url),
+        'utf8'
+      );
+      assert.equal(html.match(/<h1\b/gu)?.length, 1, path);
+      const heading = html.match(/<h1 data-product-name>([^<]+)<\/h1>/u)?.[1];
+      assert.ok(heading?.includes(product.name), path);
+      assert.ok(html.includes("rel='canonical' href='https://yourenergy.am/" + path + "'"), path);
+      assert.ok(html.includes("data-product-image src='" + product.displayImage + "'"), path);
+      assert.ok(html.includes("href='" + product.datasheetPdf + "'"), path);
+      assert.match(html, /class='equipment-spec-list'><div><dt>[^<]+<\/dt><dd>[^<]+<\/dd>/u, path);
+      const schema = JSON.parse(html.match(/type='application\/ld\+json'>([^<]+)<\/script>/u)[1]);
+      assert.equal(schema['@type'], 'Product');
+      assert.equal(schema.sku, product.id);
+      assert.equal(schema.offers, undefined);
+      assert.ok(!html.includes('undefined'));
+    }
+  }
 });
-
-test('equipment model picker stays above adjacent category content', async () => {
-  const css = await readFile(new URL('../src/styles/equipment.css', import.meta.url), 'utf8');
-  const template = await readFile(
-    new URL('../src/templates/equipment.hbs', import.meta.url),
-    'utf8'
-  );
-
-  assert.match(css, /\.equipment-model-picker\s*\{[^}]*z-index:\s*3;/u);
-  assert.match(css, /\.equipment-model-picker select\s*\{[^}]*width:\s*100%;/u);
-  assert.match(css, /\.equipment-model-picker select\s*\{[^}]*background-color:\s*#061917;/u);
-  assert.ok(
-    template.indexOf("class='equipment-categories'") <
-      template.indexOf("class='equipment-model-picker'"),
-    'the category catalogue must precede the model picker in the mobile reading order'
-  );
-});
-
-test('mobile category labels and image notes reserve their own readable space', async () => {
-  const css = await readFile(new URL('../src/styles/equipment.css', import.meta.url), 'utf8');
-  const imageNoteRule = css.match(/\.product-viewer__image-note\s*\{[^}]*\}/u)?.[0];
-  const mobileRules = css.slice(
-    css.indexOf('@media (max-width: 800px)'),
-    css.indexOf('@media (max-width: 520px)')
-  );
-
-  assert.ok(imageNoteRule);
-  assert.match(imageNoteRule, /position:\s*relative;/u);
-  assert.match(imageNoteRule, /align-self:\s*end;/u);
-  assert.doesNotMatch(imageNoteRule, /bottom:\s*-/u);
-  assert.match(css, /grid-auto-rows:\s*minmax\(108px,\s*auto\);/u);
-  assert.match(css, /overflow-wrap:\s*normal\s*!important;/u);
-  assert.match(css, /word-break:\s*normal\s*!important;/u);
-  assert.match(css, /hyphens:\s*none\s*!important;/u);
-  assert.doesNotMatch(css, /overflow-wrap:\s*anywhere\s*!important;/u);
-  assert.doesNotMatch(css, /word-break:\s*break-word\s*!important;/u);
-  assert.match(mobileRules, /\.equipment-categories\s*\{[^}]*max-height:\s*none;/u);
-  assert.match(mobileRules, /\.equipment-categories\s*\{[^}]*overflow:\s*visible;/u);
-});
-
-test('equipment has a complete static first product before JavaScript runs', async () => {
+test('the equipment catalogue exposes keyboard navigation, zoom and a missing-image state', async () => {
   const html = await readFile(
     new URL('../.generated/site/equipment/index.html', import.meta.url),
     'utf8'
   );
-  const [product] = createEquipmentCatalog('hy').products;
-
-  assert.match(
-    html,
-    new RegExp(`<h1 id='equipment-title' data-page-title>${EQUIPMENT_COPY.hy.page.title}</h1>`, 'u')
+  assert.ok(
+    html.includes(
+      "<h1 id='equipment-title' data-page-title>" + EQUIPMENT_COPY.hy.page.title + '</h1>'
+    )
   );
-  assert.match(html, new RegExp(`<h2 data-product-name>${product.name}</h2>`, 'u'));
-  assert.match(
-    html,
-    new RegExp(`<p class='product-panel__model' data-product-model>${product.model}</p>`, 'u')
-  );
-  assert.match(html, /data-accordion-label='specs'>[^<]+<[/]span>/u);
-  assert.doesNotMatch(html, /<h[1-3][^>]*><\/h[1-3]>/u);
-  assert.doesNotMatch(html, /cellOrientation/u);
-  assert.doesNotMatch(html, /կավելացվի ավելի ուշ/u);
+  assert.match(html, /<details class='equipment-menu'>/u);
+  assert.match(html, /<select [^>]*data-product-select/u);
+  assert.match(html, /<a href='[^']+' data-product-next/u);
+  assert.match(html, /<a href='[^']+' data-product-previous/u);
+  assert.match(html, /<button [^>]*data-fullscreen-open aria-label='[^']+'/u);
+  assert.match(html, /<dialog [^>]*data-product-explorer/u);
+  assert.match(html, /data-zoom/u);
+  assert.match(html, /data-product-image-missing hidden/u);
+  assert.doesNotMatch(html, /cellOrientation|կավելացվի ավելի ուշ/u);
 });

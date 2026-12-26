@@ -44,7 +44,7 @@ const baseContactPageCopy = Object.freeze({
       {
         icon: 'whatsapp',
         title: 'Գրեք WhatsApp-ով',
-        value: 'Արագ պատասխան',
+        value: '+374 91 095 950',
         href: 'https://wa.me/37491095950',
         external: true
       },
@@ -183,7 +183,7 @@ const baseContactPageCopy = Object.freeze({
       {
         icon: 'whatsapp',
         title: 'Напишите в WhatsApp',
-        value: 'Быстрый ответ',
+        value: '+374 91 095 950',
         href: 'https://wa.me/37491095950',
         external: true
       },
@@ -314,7 +314,7 @@ const baseContactPageCopy = Object.freeze({
       {
         icon: 'whatsapp',
         title: 'Message on WhatsApp',
-        value: 'Quick reply',
+        value: '+374 91 095 950',
         href: 'https://wa.me/37491095950',
         external: true
       },
@@ -423,7 +423,7 @@ const baseContactPageCopy = Object.freeze({
 const CONTACT_VISUAL_COPY = Object.freeze({
   hy: {
     heroEyebrow: 'Կապ',
-    heroTitle: 'Եկեք քննարկենք<br><span>Ձեր նախագիծը</span>',
+    heroTitle: 'Կապ <span>YOUR ENERGY-ի հետ</span>',
     heroIntro:
       'Պատասխանենք արևային համակարգի, հաշվարկի, սարքավորումների և տեղադրման մասին Ձեր հարցերին։',
     contactCardTitle: 'Ինչով կարող ենք օգնել',
@@ -470,7 +470,7 @@ const CONTACT_VISUAL_COPY = Object.freeze({
   },
   ru: {
     heroEyebrow: 'Контакты',
-    heroTitle: 'Давайте обсудим<br><span>ваш проект</span>',
+    heroTitle: 'Связаться с<br><span>YOUR ENERGY</span>',
     heroIntro: 'Ответим на вопросы по солнечной системе, расчёту, оборудованию и установке.',
     contactCardTitle: 'Чем мы можем помочь',
     contactCardCopy: 'Расскажите о вашем проекте, а мы поможем подобрать подходящее решение.',
@@ -516,7 +516,7 @@ const CONTACT_VISUAL_COPY = Object.freeze({
   },
   en: {
     heroEyebrow: 'Contacts',
-    heroTitle: 'Let’s discuss<br><span>your project</span>',
+    heroTitle: 'Contact <span>YOUR ENERGY</span>',
     heroIntro:
       'We’ll answer your questions about solar systems, estimates, equipment and installation.',
     contactCardTitle: 'How we can help',

@@ -1,3 +1,4 @@
+import { formatConsumerCommercialRange } from './commercial-range.js';
 import { createCalculatorSession } from './calculator-session.js';
 
 const finite = (value) => {
@@ -271,6 +272,14 @@ const renderHeroAnalysisCard = ({
   if (!analysis && status !== 'loading') return renderExampleCard({ root, copy, locale });
   const presentation = buildHeroAnalysisPresentation(analysis, { status });
   const ready = presentation.ready;
+  const price = ready ? formatConsumerCommercialRange(analysis?.commercialEstimate, locale) : null;
+  hidden(root, '[data-hero-budget]', !price);
+  hidden(
+    root,
+    '[data-hero-atlas]',
+    !ready || analysis?.production?.source?.provider !== 'Global Solar Atlas'
+  );
+  text(root, '[data-hero-price]', price ?? '');
   const compactCalculator = root.hasAttribute('data-hero-quick-calculator');
   root.dataset.dashboardMode = presentation.loading ? 'loading' : 'analysis';
   root.dataset.co2Available = String(presentation.avoidedCo2Tons !== null);
@@ -305,7 +314,7 @@ const renderHeroAnalysisCard = ({
     valueSelector: '[data-hero-analysis-capacity-value]',
     value: presentation.capacityKwp,
     locale,
-    decimals: 1
+    decimals: 2
   });
   renderCompactFact({
     root,
@@ -318,7 +327,7 @@ const renderHeroAnalysisCard = ({
     root,
     selector: '[data-hero-analysis-payback]',
     valueSelector: '[data-hero-analysis-payback-value]',
-    value: presentation.paybackYears,
+    value: presentation.paybackRangeYears ? null : presentation.paybackYears,
     locale,
     decimals: 1,
     prefix: '≈',

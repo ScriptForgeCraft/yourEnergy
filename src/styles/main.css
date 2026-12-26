@@ -1,7 +1,11 @@
 :root {
   --color-navy: #071a2d;
   --color-navy-2: #0a243a;
-  --color-text: #142234;
+  --color-text: #1a2026;
+  --color-ink: #171c21;
+  --color-body: #394149;
+  --color-secondary: #535e68;
+  --color-subtle: #f4f5f6;
   --color-muted: #657180;
   --color-yellow: #f5bd18;
   --color-yellow-strong: #8a5a00;
@@ -16,7 +20,10 @@
   --shadow-md: 0 24px 70px rgb(3 21 37 / 18%);
   /* One shared readable line length for every content area. Full-bleed media
      remains on the section itself; only its actual content is constrained. */
-  --container: 1700px;
+  --container: 1480px;
+  --section-space: clamp(40px, 5vw, 84px);
+  --page-title: clamp(2rem, 4vw, 4rem);
+  --gutter: clamp(32px, 8vw, 160px);
   --header-height: 74px;
   --site-control-height: 3rem;
   --site-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23142234' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E");
@@ -28,13 +35,17 @@
   box-sizing: border-box;
 }
 
-html,
-body,
-body * {
-  word-break: normal !important;
-  overflow-wrap: normal !important;
-  word-wrap: normal !important;
-  hyphens: none !important;
+body {
+  overflow-wrap: break-word;
+}
+:where(h1, h2, h3, p, dd, dt, label, button, summary) {
+  overflow-wrap: break-word;
+}
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+:where(main [id]) {
+  scroll-margin-top: calc(var(--header-height) + 20px);
 }
 
 img,
@@ -321,7 +332,11 @@ select:not([multiple]) {
 }
 
 @media (max-width: 680px) {
-  .page-equipment.has-mobile-fixed-header .site-header,
+  .page-equipment .site-header {
+    position: sticky;
+    top: 0;
+  }
+
   .blog-page.has-mobile-fixed-header .site-header,
   .calculator-page.has-mobile-fixed-header .site-header {
     position: fixed;
@@ -360,6 +375,7 @@ select:not([multiple]) {
 }
 
 .site-header .wordmark {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -1295,5 +1311,49 @@ h1 mark {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (min-width: 1181px) {
+  .container {
+    width: min(calc(100% - var(--gutter)), var(--container));
+  }
+}
+@media (max-width: 680px) {
+  .has-mobile-fixed-header main {
+    padding-top: var(--header-height);
+  }
+}
+@media (max-width: 1640px) {
+  .floating-contact-actions {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  :is(input, select, textarea):not([type='checkbox'], [type='radio']) {
+    font-size: 1rem;
+  }
+}
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid #1978ca;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header .wordmark {
+    gap: 5px;
+    font-size: 1rem;
+  }
+  .site-header .wordmark__mark {
+    width: 38px;
+    height: 38px;
+  }
+  .site-header .header-row {
+    gap: 8px;
   }
 }

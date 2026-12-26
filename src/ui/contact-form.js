@@ -1,7 +1,7 @@
+import { validPhone } from '../domain/phone.js';
 import { ProductApiClient, ProductApiError } from '../services/api-client.js';
 
 const clean = (value) => (typeof value === 'string' ? value.replace(/\s+/gu, ' ').trim() : '');
-const validPhone = (value) => /^[+()\d\s-]{6,32}$/u.test(value) && /\d/u.test(value);
 const validEmail = (value) =>
   !value || (/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value) && value.length <= 254);
 
@@ -18,6 +18,13 @@ export const initContactForm = ({ config = {} } = {}) => {
   const email = form.elements.namedItem('email');
   const topic = form.elements.namedItem('topic');
   const message = form.elements.namedItem('message');
+  const equipment = new URLSearchParams(window.location.search).get('equipment');
+  if (message && !message.value && equipment && /^[\p{L}\d .()-]{2,90}$/u.test(equipment)) {
+    const intro = { hy: 'Խնդրում եմ հայտնել գինը', ru: 'Прошу уточнить цену', en: 'Please quote' }[
+      document.documentElement.lang
+    ];
+    message.value = intro + ' — ' + equipment;
+  }
   const consent = form.elements.namedItem('consent');
   const submit = form.querySelector('[data-contact-submit]');
   const status = form.querySelector('[data-contact-status]');

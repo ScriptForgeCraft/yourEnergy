@@ -9,9 +9,7 @@ export const initNavigation = () => {
   const homeLinks = header?.querySelectorAll('[data-home-link]') ?? [];
   const documentElement = document.documentElement;
   const page = document.body;
-  const usesConditionalMobileHeader = page?.matches(
-    '.page-equipment, .blog-page, .calculator-page'
-  );
+  const usesConditionalMobileHeader = page?.matches('.blog-page, .calculator-page');
   const compactScreen = window.matchMedia('(max-width: 680px)');
   const processDesktop = window.matchMedia(
     '(min-width: 1181px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)'

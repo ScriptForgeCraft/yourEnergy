@@ -51,7 +51,11 @@ export const buildRegionalQuickAnalysis = ({
       'ROOF_AREA_ORIENTATION_TILT_AND_SHADING_NOT_INCLUDED',
       'FINAL_SYSTEM_REQUIRES_PROPERTY_REFINEMENT'
     ],
-    assumptions: ['REGIONAL_PVGIS_BENCHMARK']
+    assumptions: [
+      production?.source?.provider === 'Global Solar Atlas'
+        ? 'REGIONAL_SOLAR_ATLAS_BENCHMARK'
+        : 'REGIONAL_PVGIS_BENCHMARK'
+    ]
   });
 
   return {

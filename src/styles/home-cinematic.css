@@ -92,10 +92,10 @@
       90deg,
       rgb(2 14 24 / 86%) 0%,
       rgb(3 17 29 / 66%) 32%,
-      rgb(3 17 29 / 8%) 67%,
-      rgb(3 17 29 / 18%) 100%
+      transparent 72%,
+      transparent 100%
     ),
-    linear-gradient(0deg, rgb(2 13 22 / 56%), transparent 46%, rgb(3 16 29 / 12%));
+    linear-gradient(0deg, rgb(2 13 22 / 48%), transparent 36%);
 }
 
 .page-home .hero-time-sun {
@@ -103,21 +103,10 @@
   z-index: 3;
   top: var(--hero-sun-y);
   left: var(--hero-sun-x);
-  width: clamp(15px, 1.4vw, 23px);
+  width: clamp(68px, 7vw, 112px);
   aspect-ratio: 1;
-  border: 1px solid rgb(255 247 207 / 90%);
-  border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(
-    circle,
-    #fffbe5 0 29%,
-    #ffe28b 31% 48%,
-    #f5bd18 50% 67%,
-    transparent 69%
-  );
-  box-shadow:
-    0 0 10px #f5bd18,
-    0 0 24px rgb(245 189 24 / 72%);
+  background: radial-gradient(circle, #fffdf1 0 7%, #fff7cae0 9%, #ffde7f55 23%, transparent 68%);
   opacity: 1;
   transform: translate3d(-50%, -50%, 0) scale(1);
   transition:
@@ -177,18 +166,18 @@
 .page-home .hero-intro {
   max-width: 445px;
   margin: clamp(25px, 2.5vw, 34px) 0 24px;
-  color: rgb(255 255 255 / 78%);
+  color: #f3f5f7;
   font-size: clamp(0.98rem, 1.22vw, 1.18rem);
   line-height: 1.55;
 }
 
 .page-home .hero-actions .button {
   min-height: 52px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   padding-inline: 24px;
   color: #071a2d;
   background: var(--cinematic-gold);
-  box-shadow: 0 13px 30px rgb(245 189 24 / 24%);
+  box-shadow: var(--shadow-sm);
 }
 
 .page-home .hero-actions .button::after {
@@ -211,14 +200,14 @@
   flex-direction: column;
   justify-self: start;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 32%);
+  border: 1px solid rgb(255 255 255 / 23%);
   border-radius: 21px;
   padding: clamp(15px, 1.1vw, 18px);
   color: #fff;
 
   box-shadow:
-    0 28px 70px rgb(0 0 0 / 34%),
-    inset 0 1px 0 rgb(255 255 255 / 36%);
+    0 28px 70px rgb(0 0 0 / 20%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
   backdrop-filter: blur(22px) saturate(122%);
   transform: translate3d(0, var(--story-dashboard-y), 0) scale(var(--story-dashboard-scale));
   opacity: var(--story-dashboard-opacity);
@@ -438,6 +427,8 @@ html[data-hero-calculation-state='restoring']
 }
 
 .page-home .hero-quick-form__heading h2 {
+  max-width: none;
+  text-wrap: pretty;
   margin: 0;
   color: #fff;
   font-size: clamp(1.2rem, 1.7vw, 1.45rem) !important;
@@ -566,12 +557,12 @@ html[data-hero-calculation-state='restoring']
   border-radius: 11px;
   padding: 9px 14px;
   color: #061828;
-  background: linear-gradient(135deg, #f7c620, #ffcf3c);
-  box-shadow: 0 12px 23px rgb(245 189 24 / 24%);
+  background: var(--color-yellow);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   font: inherit;
-  font-size: 0.78rem;
-  font-weight: 850;
+  font-size: 0.94rem;
+  font-weight: 700;
   transition:
     transform 160ms ease,
     box-shadow 160ms ease,
@@ -771,12 +762,12 @@ html[data-hero-calculation-state='restoring']
 }
 
 .page-home .hero-trust-strip .trust-item p {
-  font-size: 0.7rem;
-  line-height: 1.2;
+  font-size: 0.875rem;
+  line-height: 1.42;
 }
 
 .page-home .hero-trust-strip .trust-item span {
-  color: rgb(255 255 255 / 62%);
+  color: #d9e1e7;
 }
 
 .page-home .passport {
@@ -948,54 +939,6 @@ html[data-hero-calculation-state='restoring']
   padding: clamp(76px, 8.2vw, 132px) 0 clamp(34px, 3.5vw, 58px);
   color: #f8fbfd;
   background: #031d30;
-}
-
-.page-home .portfolio-projects::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 45% 44% at 6% 0%, rgb(84 171 194 / 20%), transparent 76%),
-    radial-gradient(ellipse 32% 34% at 96% 26%, rgb(245 189 24 / 13%), transparent 76%),
-    linear-gradient(180deg, rgb(3 29 48 / 36%), #031d30 90%);
-  content: '';
-}
-
-.page-home .portfolio-projects__backdrop {
-  position: absolute;
-  z-index: -2;
-  inset: 0 0 auto;
-  height: min(540px, 57vw);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.page-home .portfolio-projects__backdrop::after {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgb(2 22 37 / 90%) 0%,
-      rgb(2 22 37 / 70%) 36%,
-      rgb(2 22 37 / 21%) 72%,
-      rgb(2 22 37 / 57%) 100%
-    ),
-    linear-gradient(180deg, rgb(3 28 46 / 43%) 0%, rgb(3 28 46 / 22%) 30%, #031d30 100%);
-  content: '';
-}
-
-.page-home .portfolio-projects__backdrop picture,
-.page-home .portfolio-projects__backdrop img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.page-home .portfolio-projects__backdrop img {
-  object-fit: cover;
-  object-position: center 43%;
-  filter: saturate(0.85) contrast(1.04) brightness(0.75);
 }
 
 .page-home .portfolio-projects__header {
@@ -1724,10 +1667,6 @@ html[data-hero-calculation-state='restoring']
     padding-block: clamp(30px, 6svh, 70px) clamp(20px, 4svh, 44px);
   }
 
-  .page-home .portfolio-projects__backdrop {
-    height: min(62svh, 540px);
-  }
-
   .page-home .portfolio-projects h2 {
     font-size: clamp(2.55rem, 7.15svh, 5.1rem);
   }
@@ -1851,14 +1790,6 @@ html[data-hero-calculation-state='restoring']
 @media (max-width: 760px) {
   .page-home .portfolio-projects {
     padding-top: 79px;
-  }
-
-  .page-home .portfolio-projects__backdrop {
-    height: 430px;
-  }
-
-  .page-home .portfolio-projects__backdrop img {
-    object-position: 56% center;
   }
 
   .page-home .portfolio-projects__header {
@@ -2022,20 +1953,6 @@ html[data-hero-calculation-state='restoring']
 }
 
 @media (max-width: 680px) {
-  .page-home .hero-backdrop img {
-    object-position: 62% center;
-  }
-
-  .page-home .hero-time-sun {
-    display: none;
-  }
-
-  .page-home .hero-scrim {
-    background:
-      linear-gradient(180deg, rgb(2 14 24 / 43%), rgb(2 14 24 / 80%) 40%, rgb(2 14 24 / 94%)),
-      linear-gradient(90deg, rgb(2 14 24 / 54%), rgb(2 14 24 / 18%));
-  }
-
   .page-home .hero-frame {
     padding-top: 52px;
   }

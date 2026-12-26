@@ -97,6 +97,10 @@ test('time-based hero visual uses Asia/Yerevan and a neutral fallback outside su
     getHeroTimeSrcset(16, 'avif'),
     '/images/hero-time-16-640.avif 640w, /images/hero-time-16-1024.avif 1024w, /images/hero-time-16-1600.avif 1600w'
   );
+  assert.equal(
+    getHeroTimeSrcset(16, 'avif', true),
+    '/images/hero-time-16-mobile-480.avif 480w, /images/hero-time-16-mobile-800.avif 800w, /images/hero-time-16-mobile-1024.avif 1024w'
+  );
   assert.equal(getHeroFrameUrl(14, 'avif'), '/images/hero-time-14-1600.avif');
   assert.equal(
     getHeroImageExtension('https://yourenergy.am/images/hero-time-14-1600.avif'),
@@ -223,9 +227,9 @@ test('the cinematic header uses one compact language control and retains normal 
 
 test('hero copy is localized and keeps example data visibly separate from a visitor result', () => {
   const expected = new Map([
-    [hy, ['Յուրովի տնօրինիր քո արևը։', 'արևը', 'Հաշվել իմ տան համար']],
-    [ru, ['Управляй своей солнечной энергией по-своему.', 'по-своему', 'Рассчитать для дома']],
-    [en, ['Manage your solar energy your way.', 'Your Way', 'Calculate my home']]
+    [hy, ['Յուրովի տնօրինիր քո արևը։', 'Հայաստանում', 'Հաշվել իմ տան համար']],
+    [ru, ['Управляй своей солнечной энергией по-своему.', 'в Армении', 'Рассчитать для дома']],
+    [en, ['Manage your solar energy your way.', 'in Armenia', 'Calculate my home']]
   ]);
   for (const [content, [eyebrow, accent, cta]] of expected) {
     assert.equal(content.hero.eyebrow, eyebrow);

@@ -6,7 +6,10 @@
  * residential category. Day/night rates remain authoritative source data even
  * though the product does not ask a homeowner to choose a period.
  *
+ * Decision 478-N, effective consolidated text from 2026-02-01, paras 4–6.
+ * The standard rates continue until amended. No calendar-year sunset.
  * Sources:
+ * - https://www.arlis.am/hy/acts/220010/print/act
  * - https://www.ena.am/Info.aspx?id=11&lang=2
  * - https://www.psrc.am/contents/newsPress/electricity-tariff-2026
  */
@@ -15,7 +18,7 @@ const TARIFF_SOURCE = Object.freeze({
   status: 'confirmed',
   provider: 'Electric Networks of Armenia / Public Services Regulatory Commission of Armenia',
   reference: 'https://www.ena.am/Info.aspx?id=11&lang=2',
-  verifiedAt: '2026-09-08'
+  verifiedAt: '2026-12-26'
 });
 
 const record = ({
@@ -36,7 +39,7 @@ const record = ({
     dayRate,
     nightRate,
     effectiveFrom: '2026-01-01',
-    effectiveTo: '2026-12-31',
+    effectiveTo: null,
     status: 'confirmed',
     currency: 'AMD',
     source: TARIFF_SOURCE
@@ -45,10 +48,10 @@ const record = ({
 export const ARMENIA_TARIFF_DATASET = Object.freeze({
   id: 'am-residential-electricity',
   schemaVersion: '3.0.0',
-  revision: '2026-psrc-standard-residential-v2',
+  revision: '2026-psrc-standard-residential-v3',
   countryCode: 'AM',
   currency: 'AMD',
-  reviewedAt: '2026-09-08',
+  reviewedAt: '2026-12-26',
   source: TARIFF_SOURCE,
   records: Object.freeze([
     record({

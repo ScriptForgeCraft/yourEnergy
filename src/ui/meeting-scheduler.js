@@ -1,3 +1,4 @@
+import { validPhone } from '../domain/phone.js';
 import { ProductApiClient, ProductApiError } from '../services/api-client.js';
 
 const DEFAULT_SCHEDULE_URL = '/data/meeting-schedule.json';
@@ -43,7 +44,6 @@ const DEFAULT_MEETING_SCHEDULE = Object.freeze({
 });
 
 const clean = (value) => (typeof value === 'string' ? value.replace(/\s+/gu, ' ').trim() : '');
-const validPhone = (value) => /^[+()\d\s-]{6,32}$/u.test(value) && /\d/u.test(value);
 const atStartOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 const sameDay = (left, right) =>
   left.getFullYear() === right.getFullYear() &&

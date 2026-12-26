@@ -140,14 +140,14 @@
 
 .professional-roof-methods label:has(input:checked) {
   z-index: 1;
-  border-color: #167af3;
-  color: #076deb;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
   background: #fff;
-  box-shadow: 0 4px 12px rgb(20 105 220 / 7%);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
 }
 
 .professional-roof-methods label:has(input:checked) svg {
-  color: #0877ef;
+  color: var(--color-ink);
 }
 
 .professional-roof-notice {
@@ -159,13 +159,13 @@
   border-radius: 0.56rem;
   padding: 0.7rem 0.78rem;
   color: #173259;
-  background: linear-gradient(105deg, #edf7ff, #f4f9ff);
+  background: linear-gradient(105deg, var(--color-subtle), #f4f9ff);
 }
 
 .professional-roof-notice > svg {
   width: 1.28rem;
   height: 1.28rem;
-  color: #0877ef;
+  color: var(--color-ink);
 }
 
 .professional-roof-notice p,
@@ -295,7 +295,7 @@
   height: 3.35rem;
   place-items: center;
   border-radius: 50%;
-  color: #0875ed;
+  color: var(--color-ink);
   background: #e3f1ff;
 }
 
@@ -416,7 +416,7 @@
   border-radius: 999px;
   padding: 0;
   place-items: center;
-  color: #0b6ed5;
+  color: var(--color-ink);
   background: #f6fbff;
   line-height: 1;
   cursor: pointer;
@@ -431,7 +431,7 @@
 }
 
 .calculator-page--professional .professional-info-button:focus-visible {
-  outline: 3px solid rgb(22 133 255 / 30%);
+  outline: 3px solid rgb(26 32 38 / 30%);
   outline-offset: 2px;
 }
 
@@ -450,7 +450,7 @@
   border: 1px solid #cadeed;
   border-radius: 0.6rem;
   padding: 0.6rem 0.7rem;
-  color: #29445f;
+  color: var(--color-body);
   background: #f6fbff;
   box-shadow: 0 18px 40px rgb(13 48 80 / 18%);
   font-size: 0.71rem;
@@ -535,7 +535,7 @@
 }
 
 .calculator-page--professional .professional-roof-parameters .mounting-cards span::before {
-  color: #607895;
+  color: var(--color-secondary);
   content: '⌁';
   font-size: 1.45rem;
 }
@@ -573,7 +573,7 @@
 
 .calculator-page--professional .professional-storage-request small {
   margin-top: 0.2rem;
-  color: #607895;
+  color: var(--color-secondary);
   font-size: 0.67rem;
   font-weight: 540;
   line-height: 1.35;
@@ -595,7 +595,7 @@
 
 .calculator-page--professional .professional-roof-mounting-select small {
   margin-top: 0.35rem;
-  color: #607895;
+  color: var(--color-secondary);
   font-size: 0.7rem;
   font-weight: 540;
   line-height: 1.35;
@@ -620,15 +620,15 @@
 
 .professional-roof-actions .button--outline {
   border-color: #d4e0eb;
-  color: #10294e;
+  color: var(--color-ink);
   background: #fff;
   box-shadow: none;
 }
 
 .professional-roof-actions .button:not(.button--outline) {
-  color: #fff;
-  background: linear-gradient(135deg, #087af4, #0069ef);
-  box-shadow: 0 10px 20px rgb(0 104 237 / 22%);
+  color: var(--color-ink);
+  background: var(--color-yellow);
+  box-shadow: var(--shadow-sm);
 }
 
 .professional-roof-map {
@@ -681,7 +681,7 @@
   justify-content: center;
   border: 0;
   padding: 0 0.75rem;
-  color: #344c6a;
+  color: var(--color-body);
   background: transparent;
   font: inherit;
   font-size: 0.7rem;
@@ -695,7 +695,7 @@
 }
 
 .professional-roof-map__layers .is-active {
-  color: #096fe9;
+  color: var(--color-ink);
   background: #fff;
 }
 
@@ -730,7 +730,7 @@
 .professional-roof-map__analysis summary > svg:first-child {
   width: 1.16rem;
   height: 1.16rem;
-  color: #0877ef;
+  color: var(--color-ink);
 }
 
 .professional-roof-map__analysis-arrow {
@@ -746,7 +746,7 @@
 }
 
 .professional-roof-map__analysis summary:focus-visible {
-  outline: 2px solid #0877ef;
+  outline: 2px solid var(--color-ink);
   outline-offset: -2px;
 }
 
@@ -770,14 +770,14 @@
   height: 2.25rem;
   place-items: center;
   border-radius: 0.48rem;
-  color: #0877ef;
-  background: #eaf4ff;
+  color: var(--color-ink);
+  background: var(--color-subtle);
   font-size: 1.25rem;
 }
 
 .professional-roof-map__analysis-panel > div:nth-of-type(2) > span {
   color: #f0af0a;
-  background: #eaf4ff;
+  background: var(--color-subtle);
 }
 
 .professional-roof-map__analysis p {
@@ -832,7 +832,7 @@
 .professional-roof-map__tools summary > svg:first-child {
   width: 1.12rem;
   height: 1.12rem;
-  color: #0877ef;
+  color: var(--color-ink);
 }
 
 .professional-roof-map__tools summary strong {
@@ -854,7 +854,7 @@
 .professional-roof-map__tools summary:focus-visible,
 .professional-roof-map__tools button:focus-visible,
 .professional-roof-map__tools input:focus-visible {
-  outline: 2px solid #0877ef;
+  outline: 2px solid var(--color-ink);
   outline-offset: -2px;
 }
 
@@ -880,14 +880,14 @@
 }
 
 .professional-roof-map__range output {
-  color: #0877ef;
+  color: var(--color-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .professional-roof-map__range input {
   width: 100%;
   margin: 0;
-  accent-color: #0877ef;
+  accent-color: var(--color-ink);
 }
 
 .professional-roof-map__toggle {
@@ -903,7 +903,7 @@
   width: 1rem;
   height: 1rem;
   margin: 0;
-  accent-color: #0877ef;
+  accent-color: var(--color-ink);
 }
 
 .professional-roof-map__tools-actions {
@@ -933,7 +933,7 @@
 
 .professional-roof-map__tools-actions button:hover {
   border-color: #9bc8f5;
-  color: #076deb;
+  color: var(--color-ink);
   background: #eef7ff;
 }
 

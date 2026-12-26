@@ -16,6 +16,7 @@ const pages = await createPageRegistry();
 const contextFor = createPageContextBuilder({ publicEnv, pages });
 const templates = {
   home: 'home',
+  product: 'equipment',
   calculator: 'calculator-quick',
   'calculator-shell': 'calculator',
   'calculator-pro': 'calculator-migration',

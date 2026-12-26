@@ -3,7 +3,7 @@ import { constants } from 'node:fs';
 import { extname, relative, resolve, sep } from 'node:path';
 
 import { createPageRegistry, pagePath } from '../../src/config/routes.js';
-import { RESPONSIVE_IMAGE_ASSETS, IMAGE_FORMATS } from '../../src/config/image-assets.js';
+import { RESPONSIVE_IMAGE_VARIANTS, IMAGE_FORMATS } from '../../src/config/image-assets.js';
 
 const projectRoot = resolve(import.meta.dirname, '../..');
 const distRoot = resolve(projectRoot, 'dist');
@@ -20,7 +20,7 @@ const selectPages = (...kinds) =>
       slug: entry.article?.[entry.locale].slug ?? entry.slug ?? null
     }));
 const toolPages = selectPages('calculator');
-const equipmentPages = selectPages('equipment');
+const equipmentPages = selectPages('equipment', 'product');
 const faqPages = selectPages('faq');
 const privateCalculatorPages = selectPages('calculator-pro', 'calculator-refine');
 const projectsPages = selectPages('projects');
@@ -414,7 +414,10 @@ async function validateToolSeo(html, page, canonical, type) {
 
   const robots = findMeta(html, 'name', 'robots')?.get('content')?.toLowerCase() ?? '';
   if (robots.includes('noindex')) fail(`${page}: published tool route must remain indexable`);
-  if (/"@type"\s*:\s*"(?:Product|Offer)"/u.test(html)) {
+  if (
+    /"@type"\s*:\s*"Offer"/u.test(html) ||
+    (!type.startsWith('equipment/') && /"@type"\s*:\s*"Product"/u.test(html))
+  ) {
     fail(`${page}: temporary price must not produce Product or Offer JSON-LD`);
   }
 }
@@ -717,7 +720,8 @@ function validateHomePublicSeoCopy(html, page) {
 
 function validatePrivateCalculatorMarkup(html, page, type) {
   const robots = findMeta(html, 'name', 'robots')?.get('content')?.toLowerCase() ?? '';
-  if (robots.includes('noindex')) fail(`${page}: calculator route must allow indexing`);
+  if (!robots.includes('noindex'))
+    fail(`${page}: migration document must be excluded from indexing`);
   const refresh = tagAttributes(html, 'meta').find(
     (attributes) => attributes.get('http-equiv')?.toLowerCase() === 'refresh'
   );
@@ -918,7 +922,8 @@ for (const [page, html] of pages) {
   if (entry?.sitemap && !['privacy', 'terms'].includes(entry.kind))
     await validateIndexableMetadata(html, page, entry);
   const robots = findMeta(html, 'name', 'robots')?.get('content')?.toLowerCase() ?? '';
-  if (robots.includes('noindex')) fail(`${page}: every static page must allow indexing`);
+  if (entry && entry.indexable === robots.includes('noindex'))
+    fail(`${page}: robots directive disagrees with the route registry`);
 }
 
 if (pages.has('index.html'))
@@ -1042,7 +1047,7 @@ const assetUrls = JSON.parse(
   await readFile(resolve(projectRoot, '.generated/asset-urls.json'), 'utf8')
 );
 for (const url of assetUrls) await validateAsset(url, 'asset manifest');
-for (const { name, widths } of RESPONSIVE_IMAGE_ASSETS) {
+for (const { name, widths } of RESPONSIVE_IMAGE_VARIANTS) {
   for (const width of widths)
     for (const extension of IMAGE_FORMATS) {
       await validateAsset(`/images/${name}-${width}.${extension}`, 'responsive image manifest');

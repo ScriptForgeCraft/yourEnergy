@@ -12,7 +12,10 @@ test('visible step counters do not use leading zeroes', async () => {
 
   assert.match(aboutStyles, /content: counter\(about-step\);/u);
   assert.doesNotMatch(aboutStyles, /content: '0' counter\(about-step\);/u);
-  assert.match(projectsTemplate, /<b>1<\/b> \/ \{\{projectsPage\.featured\.kicker\}\}/u);
+  assert.doesNotMatch(
+    projectsTemplate,
+    /projects-featured__badge|projects-video-button--placeholder/u
+  );
   for (const content of Object.values(projectsPageCopy))
     assert.deepEqual(
       content.process.steps.map(({ number }) => number),

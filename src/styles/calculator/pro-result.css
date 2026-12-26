@@ -30,7 +30,7 @@
   padding-inline: 1rem;
   border-color: #b8d5ed;
   border-radius: 0.65rem;
-  color: #0574e8;
+  color: var(--color-ink);
   background: #fff;
 }
 
@@ -118,19 +118,6 @@
   max-width: 31rem;
 }
 
-.pro-result-hero__eyebrow {
-  display: inline-flex;
-  margin: 0 0 0.75rem;
-  border-radius: 0.35rem;
-  padding: 0.34rem 0.55rem;
-  color: #087046;
-  background: #bff4d5;
-  font-size: 0.67rem;
-  font-weight: 850;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-}
-
 .pro-result-hero h3 {
   max-width: 16ch;
   margin: 0;
@@ -198,14 +185,14 @@
 }
 
 .pro-result-hero-actions .button--outline {
-  border-color: #1183f0;
-  color: #0874dd;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
   background: rgb(255 255 255 / 94%);
 }
 
 .pro-result-hero-actions .pro-result-hero__edit {
   border-color: transparent;
-  color: #0b69c6;
+  color: var(--color-ink);
   background: transparent;
 }
 
@@ -233,7 +220,7 @@
   height: 2rem;
   place-items: center;
   border-radius: 50%;
-  color: #087af0;
+  color: var(--color-ink);
   background: #e5f3ff;
 }
 
@@ -269,8 +256,8 @@
 
 .pro-result-hero__metric dt {
   grid-row: 2;
-  color: #526d8c;
-  font-size: 0.63rem;
+  color: #445c72;
+  font-size: 0.85rem;
   line-height: 1.2;
 }
 
@@ -415,7 +402,7 @@
   border-radius: inherit;
   padding-inline: 0.65rem;
   color: #fff;
-  background: linear-gradient(90deg, #087af4, #1297f3);
+  background: var(--color-ink);
 }
 
 .pro-result-energy__meter-fill strong {
@@ -477,7 +464,7 @@
   left: 0.08rem;
   height: clamp(1.6rem, var(--bar-height), calc(100% - 3.35rem));
   border-radius: 0.26rem 0.26rem 0 0;
-  background: linear-gradient(180deg, #7cc0fa, #1687ef);
+  background: linear-gradient(180deg, #526474, #1b2a37);
   content: '';
 }
 
@@ -520,8 +507,8 @@
   content: '';
 }
 
-.monthly-comparison-chart__legend-generation::before {
-  background: #1687ef !important;
+.monthly-comparison-chart__legend .monthly-comparison-chart__legend-generation::before {
+  background: #1b2a37;
 }
 
 .monthly-comparison-chart__bars {
@@ -555,7 +542,7 @@
 }
 
 .monthly-comparison-chart__bar--generation {
-  background: linear-gradient(180deg, #7cc0fa, #1687ef);
+  background: linear-gradient(180deg, #526474, #1b2a37);
 }
 
 .monthly-comparison-chart__item small {
@@ -603,7 +590,7 @@
 }
 
 .pro-result-equipment-card:focus-visible {
-  outline: 3px solid #0a80ef;
+  outline: 3px solid var(--color-ink);
   outline-offset: 3px;
 }
 
@@ -642,7 +629,7 @@
 
 .pro-result-equipment-card__label,
 .pro-result-equipment-card__status {
-  color: #0069c7;
+  color: var(--color-ink);
   font-size: 0.59rem;
   font-weight: 800;
   letter-spacing: 0.055em;
@@ -672,7 +659,7 @@
 
 .pro-result-equipment-card__cta {
   margin-top: 0.2rem !important;
-  color: #0069c7;
+  color: var(--color-ink);
   font-size: 0.67rem;
   font-weight: 800;
 }
@@ -857,8 +844,8 @@
   height: 2.35rem;
   place-items: center;
   border-radius: 50%;
-  color: #0878e9;
-  background: #e7f3ff;
+  color: var(--color-ink);
+  background: var(--color-subtle);
 }
 
 .pro-result-next__heading svg {
@@ -893,8 +880,8 @@
   height: 2rem;
   place-items: center;
   border-radius: 50%;
-  color: #0878e9;
-  background: #e7f3ff;
+  color: var(--color-ink);
+  background: var(--color-subtle);
   font-size: 0.8rem;
   font-weight: 850;
 }
@@ -977,7 +964,7 @@
 }
 
 .professional-technology__heading p {
-  color: #0877ef;
+  color: var(--color-ink);
   font-size: 0.62rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -986,7 +973,7 @@
 
 .professional-technology__heading h2 {
   margin-top: 0.18rem;
-  color: #10294e;
+  color: var(--color-ink);
   font-size: clamp(1.05rem, 1.8vw, 1.35rem);
   letter-spacing: -0.035em;
 }
@@ -1264,10 +1251,6 @@
   line-height: 1.05;
 }
 
-.pro-result-hero__eyebrow {
-  margin-bottom: 0.45rem;
-}
-
 .pro-result-hero__system {
   margin-top: 0.4rem;
 }
@@ -1275,7 +1258,7 @@
 .pro-result-hero__copy {
   max-width: 23rem;
   margin-top: 0.42rem;
-  font-size: 0.73rem;
+  font-size: 0.93rem;
 }
 
 .pro-result-hero__metrics {
@@ -1346,7 +1329,7 @@
   height: 2rem;
   place-items: center;
   border-radius: 50%;
-  color: #087bf0;
+  color: var(--color-ink);
   background: #e7f4ff;
 }
 
@@ -1419,7 +1402,7 @@
 }
 
 .pro-result-equipment-card__brand {
-  color: #075fbd;
+  color: var(--color-ink);
   font-weight: 850;
 }
 
@@ -1511,7 +1494,7 @@
   width: max-content;
   border: 0;
   padding: 0;
-  color: #0069c7;
+  color: var(--color-ink);
   background: transparent;
   font: inherit;
   font-size: 0.66rem;
@@ -1534,7 +1517,7 @@
   width: 1.35rem;
   height: 1.35rem;
   margin-top: 0.28rem;
-  color: #0878e9;
+  color: var(--color-ink);
 }
 
 .pro-result-next__actions {
@@ -1549,7 +1532,7 @@
 
 .pro-result-next__actions .text-button {
   margin-left: auto;
-  color: #0069c7;
+  color: var(--color-ink);
   font-size: 0.68rem;
   font-weight: 800;
 }
@@ -1559,7 +1542,7 @@
 .calculator-page--professional
   [data-professional-calculator][data-current-step='3']
   .calculator-hero--professional.section {
-  padding-top: calc(var(--header-height) + 0.8rem);
+  padding-top: 1.25rem;
   padding-bottom: 0.65rem;
 }
 

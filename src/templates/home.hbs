@@ -26,8 +26,8 @@
   <link rel='icon' href='/favicon.png' type='image/png' sizes='512x512' />
   <link rel='apple-touch-icon' href='/apple-touch-icon.png' sizes='180x180' />
   <link rel='stylesheet' href='/src/styles/home.css' />
-  <script src='/scripts/process-reload-restoration.js'></script>
-  <script src='/scripts/hero-calculator-restore.js'></script>
+  <script defer src='/scripts/process-reload-restoration.js'></script>
+  <script defer src='/scripts/hero-calculator-restore.js'></script>
   <script type='application/ld+json'>{{{jsonLd}}}</script>
 </head>
 
@@ -39,15 +39,21 @@
     <section class='hero section home-hero' id='top' aria-labelledby='hero-title' data-home-hero>
       <div class='hero-backdrop' aria-hidden='true' data-hero-time-backdrop>
         <picture class='hero-backdrop__picture'>
+          <source type='image/avif' media='(max-width: 680px)'
+            srcset='/images/hero-time-8-mobile-480.avif 480w, /images/hero-time-8-mobile-800.avif 800w, /images/hero-time-8-mobile-1024.avif 1024w'
+            sizes='max(412px, 107vw)' data-hero-time-source='avif' />
+          <source type='image/webp' media='(max-width: 680px)'
+            srcset='/images/hero-time-8-mobile-480.webp 480w, /images/hero-time-8-mobile-800.webp 800w, /images/hero-time-8-mobile-1024.webp 1024w'
+            sizes='max(412px, 107vw)' data-hero-time-source='webp' />
           <source type='image/avif'
             srcset='/images/hero-time-8-640.avif 640w, /images/hero-time-8-1024.avif 1024w, /images/hero-time-8-1600.avif 1600w'
-            sizes='100vw' data-hero-time-source='avif' />
+            sizes='(max-width: 680px) max(640px, 166vw), max(1150px, 100vw, 178vh)' data-hero-time-source='avif' />
           <source type='image/webp'
             srcset='/images/hero-time-8-640.webp 640w, /images/hero-time-8-1024.webp 1024w, /images/hero-time-8-1600.webp 1600w'
-            sizes='100vw' data-hero-time-source='webp' />
+            sizes='(max-width: 680px) max(640px, 166vw), max(1150px, 100vw, 178vh)' data-hero-time-source='webp' />
           <img src='/images/hero-time-8-1600.jpg'
             srcset='/images/hero-time-8-640.jpg 640w, /images/hero-time-8-1024.jpg 1024w, /images/hero-time-8-1600.jpg 1600w'
-            sizes='100vw' width='1600' height='900' alt='' fetchpriority='high' decoding='async' data-hero-time-image />
+            sizes='(max-width: 680px) max(640px, 166vw), max(1150px, 100vw, 178vh)' width='1600' height='900' alt='' fetchpriority='high' decoding='async' data-hero-time-image />
         </picture>
         <img class='hero-backdrop__transition' alt='' decoding='async' data-hero-time-transition />
         <img class='hero-backdrop__transition' alt='' decoding='async' data-hero-time-transition />
@@ -61,7 +67,7 @@
             <h1 id='hero-title'>{{hero.titleLead}}<br />{{hero.titleMiddle}}<br /><mark>{{hero.titleAccent}}</mark></h1>
             <p class='hero-intro'>{{hero.homeCopy}}</p>
             <div class='hero-actions'>
-              <a class='button button--navy' href='{{calculatorHref}}'>{{hero.openCalculator}}</a>
+              <a class='button button--navy' href='{{navLinks.projects}}'>{{nav.projects}}</a>
             </div>
           </div>
 
@@ -81,25 +87,29 @@
                     </select>
                   </span>
                 </label>
+                <div class='hero-input-kind' role='radiogroup' aria-label='{{hero.quickCalculator.modeLabel}}'>
+                  <label><input type='radio' name='hero-kind' value='bill' checked autocomplete='off' /><span>{{hero.quickCalculator.billMode}}</span></label>
+                  <label><input type='radio' name='hero-kind' value='usage' autocomplete='off' /><span>{{hero.quickCalculator.usageMode}}</span></label>
+                </div>
                 <div class='hero-quick-form__fields'>
                   <label class='hero-quick-form__field' for='hero-quick-bill'>
                     <span>{{hero.quickCalculator.bill}}</span>
                     <span class='hero-quick-form__control'>
                       <input id='hero-quick-bill' name='bill' type='text' inputmode='decimal' autocomplete='off'
-                        placeholder='25000' data-hero-quick-bill />
+                        placeholder='25 000' data-hero-quick-bill />
                       <small>{{hero.quickCalculator.billUnit}}</small>
                     </span>
                   </label>
-                  <label class='hero-quick-form__field' for='hero-quick-consumption'>
+                  <label class='hero-quick-form__field' for='hero-quick-consumption' hidden>
                     <span>{{hero.quickCalculator.consumption}}</span>
                     <span class='hero-quick-form__control'>
                       <input id='hero-quick-consumption' name='consumption' type='text' inputmode='decimal'
-                        autocomplete='off' placeholder='450' data-hero-quick-consumption />
+                        autocomplete='off' placeholder='450' disabled data-hero-quick-consumption />
                       <small>{{hero.quickCalculator.consumptionUnit}}</small>
                     </span>
                   </label>
                 </div>
-                <button class='hero-quick-form__submit' type='submit' data-hero-quick-submit>
+                <button class='hero-quick-form__submit' type='submit' disabled data-hero-quick-submit>
                   <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#calculator'></use></svg>
                   <span data-hero-quick-submit-label>{{hero.quickCalculator.submit}}</span>
                   <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg>
@@ -136,7 +146,7 @@
                   <use href='/icons.svg#solar-mount'></use>
                 </svg>
                 <dt>{{hero.quickCalculator.panels}}</dt>
-                <dd><strong data-hero-analysis-panels-value>—</strong> <small>{{hero.quickCalculator.panels}}</small></dd>
+                <dd><strong data-hero-analysis-panels-value>—</strong> </dd>
               </div>
               <div data-hero-analysis-co2><svg class='inline-icon' aria-hidden='true'>
                   <use href='/icons.svg#leaf'></use>
@@ -178,9 +188,12 @@
                 </dd>
               </div>
             </dl>
+            <p class='hero-budget' data-hero-budget hidden><span>{{hero.quickCalculator.price}}</span> <strong data-hero-price></strong></p>
             <p class='hero-dashboard__note'><svg class='inline-icon' aria-hidden='true'>
                 <use href='/icons.svg#zap'></use>
               </svg><span data-hero-analysis-note>{{hero.dashboardExample.note}}</span></p>
+              <a data-hero-atlas hidden href='https://globalsolaratlas.info/'>Global Solar Atlas · World Bank / ESMAP / Solargis</a>
+              <a class='hero-quote' href='{{calculatorHref}}'>{{hero.quickCalculator.details}} →</a>
               <button class='hero-dashboard__edit' type='button' data-hero-quick-edit>
                 <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#faq-settings'></use></svg>
                 <span>{{hero.quickCalculator.edit}}</span>
@@ -203,15 +216,6 @@
     </section>
 
     <section class='portfolio-projects' id='projects' aria-labelledby='projects-title'>
-      <div class='portfolio-projects__backdrop' aria-hidden='true'>
-        <picture>
-          <source type='image/avif' srcset='/images/hero-time-18-1024.avif 1024w, /images/hero-time-18-1600.avif 1600w'
-            sizes='100vw' />
-          <source type='image/webp' srcset='/images/hero-time-18-1024.webp 1024w, /images/hero-time-18-1600.webp 1600w'
-            sizes='100vw' /><img src='/images/hero-time-18-1600.jpg' width='1600' height='900' alt='' loading='lazy'
-            decoding='async' />
-        </picture>
-      </div>
       <div class='portfolio-projects__header container'>
         <div class='portfolio-projects__copy'>
           <h2 id='projects-title'><span>{{projects.titleLead}}</span> <mark>{{projects.titleAccent}}</mark></h2>
@@ -248,13 +252,16 @@
             {{#each projects.items}}
             <article class='portfolio-project-card'>
               <div class='portfolio-project-card__media'>
+                {{#*inline "projectPicture"}}
                 <picture>
                   <source type='image/avif' srcset='{{avifSrcset}}' sizes='{{imageSizes}}' />
                   <source type='image/webp' srcset='{{webpSrcset}}' sizes='{{imageSizes}}' />
                   <img src='/images/{{image}}-800.jpg' width='800' height='533'
-                    alt='{{illustrativeLabel}}: {{type}}, {{city}}' loading='lazy' decoding='async' />
+                    alt='{{illustrativeLabel}}: {{type}}, {{city}}' loading='lazy' fetchpriority='low' decoding='async' />
                 </picture>
-
+                {{/inline}}
+                <template data-card-picture>{{> projectPicture}}</template>
+                <noscript>{{> projectPicture}}</noscript>
                 <span class='portfolio-project-card__location'>
                   <svg class='inline-icon' aria-hidden='true'>
                     <use href='/icons.svg#map-pin'></use>
@@ -335,24 +342,12 @@
       <div class='faq-preview__backdrop' aria-hidden='true'>
         <picture>
           <source type='image/avif' srcset='/images/faq-hero-1024.avif 1024w, /images/faq-hero-1600.avif 1600w'
-            sizes='100vw' />
+            sizes='(max-width: 680px) max(640px, 166vw), max(1150px, 100vw, 178vh)' />
           <source type='image/webp' srcset='/images/faq-hero-1024.webp 1024w, /images/faq-hero-1600.webp 1600w'
-            sizes='100vw' /><img src='/images/faq-hero-1600.jpg' width='1981' height='794' alt='' loading='lazy'
+            sizes='(max-width: 680px) max(640px, 166vw), max(1150px, 100vw, 178vh)' /><img src='/images/faq-hero-1600.jpg' width='1981' height='794' alt='' loading='lazy'
             decoding='async' />
         </picture>
       </div>
-      <span class='faq-preview__brand' aria-hidden='true'>YOUR ENERGY<small>BRIGHTER TOMORROW</small></span>
-      <aside class='faq-preview__art' aria-hidden='true'>
-        <svg class='faq-preview__sun' viewBox='0 0 92 92' focusable='false'>
-          <circle cx='46' cy='46' r='18'></circle>
-          <path d='M46 8v12M46 72v12M8 46h12M72 46h12M19 19l9 9M64 64l9 9M19 73l9-9M64 28l9-9'></path>
-        </svg>
-        <p>{{hero.signatureLead}}<br />{{hero.signatureTail}}</p>
-        <svg class='faq-preview__stroke' viewBox='0 0 258 58' focusable='false'>
-          <path d='M7 31C63 4 128 4 246 17'></path>
-          <path d='M34 49C92 25 159 19 227 25'></path>
-        </svg>
-      </aside>
       <div class='container faq-preview__inner'>
         <header class='faq-preview__heading'>
           
@@ -389,7 +384,7 @@
 
   <script id='home-page-config' type='application/json'>{{{homePageConfig}}}</script>
   <script id='process-page-config' type='application/json'>{{{processPageConfig}}}</script>
-  <script type='module' src='/src/main.js'></script>
+  <script type='module' src='/src/home.js'></script>
 </body>
 
 </html>

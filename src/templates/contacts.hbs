@@ -117,8 +117,8 @@
           <header class='contact-section-heading'>
             <div><h2 id='offices-title'>{{contactPage.officesProjectsTitle}}</h2><p>{{contactPage.officesProjectsIntro}}</p></div>
           </header>
-          <div class='office-map' data-office-map aria-label='{{contactPage.officesProjectsTitle}}'>
-            <div class='office-map__canvas' data-office-map-canvas role='region' aria-label='{{contactPage.officesProjectsTitle}}'></div>
+          <div class='office-map' data-office-map>
+            <div class='office-map__canvas' data-office-map-canvas role='group' aria-label='{{contactPage.officesProjectsTitle}}'></div>
             <div class='contact-location-cards'>
               {{#each contactPage.offices}}
                 <article class='contact-location-card' data-office-card data-office-map-lat='{{latitude}}' data-office-map-lng='{{longitude}}' data-office-map-title='{{title}}' data-office-map-address='{{address}}'>

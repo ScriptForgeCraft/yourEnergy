@@ -114,7 +114,18 @@ export const initHeroQuickCalculator = ({ config = {} } = {}) => {
         state.consumption?.billedKwh ?? state.consumption?.averageMonthlyKwh ?? '';
   };
 
+  const kinds = [...root.querySelectorAll('input[name="hero-kind"]')];
+  const chooseKind = (kind) => {
+    for (const item of kinds) item.checked = item.value === kind;
+    for (const field of [bill, consumption]) {
+      field.disabled = kind === 'usage' ? field === bill : field === consumption;
+      field.closest('label').hidden = field.disabled;
+    }
+    setStatus();
+  };
   const initial = session.read();
+  chooseKind(initial.consumption?.mode === 'usage' ? 'usage' : 'bill');
+  for (const item of kinds) item.addEventListener('change', () => chooseKind(item.value));
   populate(initial);
   const active = initial.professionalAnalysis
     ? { analysis: initial.professionalAnalysis, status: initial.professionalAnalysisStatus }
@@ -138,21 +149,21 @@ export const initHeroQuickCalculator = ({ config = {} } = {}) => {
     controller = null;
     setView('input');
     setStatus();
-    window.requestAnimationFrame(() => bill?.focus());
+    window.requestAnimationFrame(() => (bill.disabled ? consumption : bill).focus());
   };
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const input = buildHeroQuickAnalysisRequest({
       regionId: region?.value,
-      averageMonthlyBillAmd: bill?.value,
-      billedKwh: consumption?.value
+      averageMonthlyBillAmd: bill.disabled ? null : bill.value,
+      billedKwh: consumption.disabled ? null : consumption.value
     });
     clearFieldState();
     if (!input.valid) {
-      const target = input.issue === 'bill' ? bill : consumption;
+      const target = bill.disabled ? consumption : bill;
       target?.setAttribute('aria-invalid', 'true');
-      setStatus(input.issue === 'bill' ? copy.invalidBill : copy.invalid, true);
+      setStatus(bill.disabled ? copy.invalid : copy.invalidBill, true);
       target?.focus();
       return;
     }
@@ -185,6 +196,11 @@ export const initHeroQuickCalculator = ({ config = {} } = {}) => {
         quickAnalysisIdentity: identity
       });
       setView('analysis');
+      if (window.matchMedia('(max-width: 960px)').matches)
+        requestAnimationFrame(() => {
+          if (root.dataset.dashboardMode === 'analysis')
+            root.scrollIntoView({ block: 'start', behavior: 'instant' });
+        });
     } catch {
       if (activeController.signal.aborted) return;
       session.write({

@@ -206,9 +206,9 @@ test('Professional has exactly four customer steps and retains every engineering
 test('Professional product links preserve the recommendation ID in every locale', () => {
   const productId = 'longi-hi-mo-x10-guardian-lr7-72hvdf';
 
-  assert.equal(equipmentProductHref(productId, 'hy-AM'), `/equipment/?product=${productId}`);
-  assert.equal(equipmentProductHref(productId, 'ru-RU'), `/ru/equipment/?product=${productId}`);
-  assert.equal(equipmentProductHref(productId, 'en-US'), `/en/equipment/?product=${productId}`);
+  assert.equal(equipmentProductHref(productId, 'hy-AM'), `/equipment/${productId}/`);
+  assert.equal(equipmentProductHref(productId, 'ru-RU'), `/ru/equipment/${productId}/`);
+  assert.equal(equipmentProductHref(productId, 'en-US'), `/en/equipment/${productId}/`);
 });
 
 test('Professional results use coverage terminology without duplicate production details', async () => {

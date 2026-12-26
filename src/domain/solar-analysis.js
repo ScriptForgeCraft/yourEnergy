@@ -222,7 +222,9 @@ const normalizeProduction = (input = {}) => {
     ? input.monthlyYieldFactors
     : null;
   const monthlyYieldFactors =
-    suppliedFactors?.length === MONTHS_PER_YEAR ? suppliedFactors.map(toFiniteNumberOrNull) : null;
+    suppliedFactors?.length === MONTHS_PER_YEAR
+      ? Array.from(suppliedFactors, toFiniteNumberOrNull)
+      : null;
   const monthlyFactorSum = monthlyYieldFactors?.every((value) => value !== null && value >= 0)
     ? sum(monthlyYieldFactors)
     : 0;
@@ -333,7 +335,8 @@ const roofPanelLimit = (roof, system) => {
 
 // Scenario coverage is a minimum target. When there is roof capacity for the
 // next whole module, rounding down would knowingly underdeliver that target.
-const roundPanelCount = (requestedPanelCount) => Math.ceil(requestedPanelCount);
+const roundPanelCount = (requestedPanelCount) =>
+  Math.max(1, Math.ceil(requestedPanelCount - Number.EPSILON * requestedPanelCount * 4));
 
 const getScenarioCapex = (investment, capacityKwp) => {
   if (investment.capexAmdPerKwp !== null) return capacityKwp * investment.capexAmdPerKwp;
@@ -378,7 +381,7 @@ const ARMENIA_SETTLEMENT_MONTH_ORDER = Object.freeze([4, 5, 6, 7, 8, 9, 10, 11, 
 const validMonthlyEnergy = (values) =>
   Array.isArray(values) &&
   values.length === MONTHS_PER_YEAR &&
-  values.every((value) => Number.isFinite(value) && value >= 0);
+  Array.from(values).every((value) => Number.isFinite(value) && value >= 0);
 
 // PVGIS factors and division into twelve months can produce binary floating
 // point dust (for example 1_000.0000000000001 kWh). Keep the financial and
@@ -431,11 +434,11 @@ const rangeFrom = (min, max) =>
 const multiplyRange = (value, years) =>
   value ? { min: value.min * years, max: value.max * years } : null;
 
-const paybackRange = (capexAmd, annualValueRange) =>
+const paybackRange = (capexAmd, annualValueRange, priceRange) =>
   capexAmd !== null && annualValueRange?.min > 0 && annualValueRange?.max >= annualValueRange.min
     ? {
-        min: capexAmd / annualValueRange.max,
-        max: capexAmd / annualValueRange.min
+        min: (priceRange?.p25 ?? capexAmd) / annualValueRange.max,
+        max: (priceRange?.p75 ?? capexAmd) / annualValueRange.min
       }
     : null;
 
@@ -633,13 +636,24 @@ export const calculateSolarScenario = ({
           retailOffsetValueRangeAmd.max + knownSurplusCompensationAmd
         );
   const commercialEstimate = buildCommercialEstimate({ capacityKwp, priceBook, at: effectiveDate });
-  const solarOnlyCapexAmd =
-    getScenarioCapex(investment, capacityKwp) ?? commercialEstimate.primaryAmd;
+  const specifiedCapex = getScenarioCapex(investment, capacityKwp);
+  const solarOnlyCapexAmd = specifiedCapex ?? commercialEstimate.primaryAmd;
   const solarOnlyPaybackYears =
     solarOnlyCapexAmd !== null && annualEconomicValueAmd !== null && annualEconomicValueAmd > 0
       ? solarOnlyCapexAmd / annualEconomicValueAmd
       : null;
-  const solarOnlyPaybackRangeYears = paybackRange(solarOnlyCapexAmd, annualEconomicValueRangeAmd);
+  // A customer's explicit investment is fixed. For an installed-price
+  // estimate propagate both price and savings uncertainty into simple payback.
+  const priceRange =
+    specifiedCapex == null && commercialEstimate.available ? commercialEstimate.rangeAmd : null;
+  const solarOnlyPaybackRangeYears = paybackRange(
+    solarOnlyCapexAmd,
+    annualEconomicValueRangeAmd ??
+      (priceRange && annualEconomicValueAmd > 0
+        ? rangeFrom(annualEconomicValueAmd, annualEconomicValueAmd)
+        : null),
+    priceRange
+  );
   // The active residential price book explicitly excludes batteries. A hybrid
   // inverter recommendation is not evidence that battery hardware or its
   // installation cost is covered by the solar-only budget.

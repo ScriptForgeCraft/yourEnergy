@@ -1,3 +1,4 @@
+import { validPhone as validLeadPhone } from '../domain/phone.js';
 import { ProductApiClient, ProductApiError } from '../services/api-client.js';
 import { getCalculatorInputNumber } from '../domain/calculator-inputs.js';
 import {
@@ -27,7 +28,6 @@ const interpolate = (template, values = {}) =>
   );
 
 const leadText = (value) => (typeof value === 'string' ? value.replace(/\s+/gu, ' ').trim() : '');
-const validLeadPhone = (value) => /^[+()\d\s-]{6,32}$/u.test(value) && /\d/u.test(value);
 
 export const validateQuickLeadForm = ({ name, phone, message } = {}) => {
   const normalized = {
@@ -185,6 +185,24 @@ export const buildQuickResultMetrics = ({
     });
   }
 
+  const years = scenario?.financial?.paybackRangeYears;
+  const single = finite(scenario?.financial?.paybackYears);
+  const decimal = (n) => format(n, locale, { maximumFractionDigits: 1 });
+  const duration =
+    finite(years?.min) > 0 && finite(years?.max) >= years.min
+      ? decimal(years.min) + '–' + decimal(years.max)
+      : single > 0
+        ? decimal(single)
+        : null;
+  if (duration && systemCost)
+    metrics.push({
+      id: 'simple-payback',
+      label: copy.simplePayback ?? 'Simple payback',
+      value: '≈ ' + duration + ' ' + (copy.yearUnit ?? 'yr'),
+      icon: 'coins',
+      tone: 'gold'
+    });
+
   return {
     metrics,
     savingsAvailable:
@@ -221,7 +239,7 @@ const metric = (label, value, { icon: iconName = 'sun', tone = 'sky' } = {}) => 
   return wrap;
 };
 
-const monthlyProductionChart = ({ production, months, label, locale }) => {
+const monthlyProductionChart = ({ production, months, label, locale, energyUnit }) => {
   const values = Array.isArray(production) ? production.slice(0, 12).map(finite) : [];
   if (values.length !== 12 || values.some((value) => value === null || value < 0)) return null;
   const peak = Math.max(...values);
@@ -235,7 +253,7 @@ const monthlyProductionChart = ({ production, months, label, locale }) => {
   caption.textContent = label;
   const unit = document.createElement('span');
   unit.className = 'quick-production__unit';
-  unit.textContent = 'kWh';
+  unit.textContent = energyUnit;
   const bars = document.createElement('div');
   bars.className = 'quick-production__bars';
   bars.setAttribute('role', 'list');
@@ -245,7 +263,7 @@ const monthlyProductionChart = ({ production, months, label, locale }) => {
     const item = document.createElement('div');
     item.className = 'quick-production__item';
     item.setAttribute('role', 'listitem');
-    item.title = `${month.name ?? month.short ?? index + 1}: ${format(value, locale)} kWh`;
+    item.title = `${month.name ?? month.short ?? index + 1}: ${format(value, locale)} ${energyUnit}`;
     const bar = document.createElement('span');
     bar.className = 'quick-production__bar';
     bar.style.setProperty('--production-height', `${Math.max(6, (value / peak) * 100)}%`);
@@ -306,6 +324,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
   const resultContent = root.querySelector('[data-quick-result-content]');
   const resultTitle = root.querySelector('#quick-result-title');
   const resultCopy = root.querySelector('[data-quick-result-copy]');
+  const basis = root.querySelector('[data-production-basis]');
   const resultValues = root.querySelector('[data-quick-result-values]');
   const resultActions = root.querySelector('[data-quick-result-actions]');
   const resultScope = root.querySelector('[data-quick-result-scope]');
@@ -410,6 +429,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     resultLoading.hidden = !loading;
     resultContent.hidden = loading;
     if (resultScope) resultScope.hidden = state !== 'complete';
+    if (basis) basis.hidden = state !== 'complete';
     if (resultDisclosure) resultDisclosure.hidden = state !== 'complete';
     result.dataset.resultState = state;
     result.setAttribute('aria-busy', String(loading));
@@ -484,7 +504,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     }
     if (billDerivedRateOutput) {
       billDerivedRateOutput.textContent = derivedAvailable
-        ? `${formatRateNumber(derivedRate)} AMD/kWh`
+        ? `${formatRateNumber(derivedRate)} AMD/${copy.energyUnit}`
         : '';
     }
     if (billDerivedHelp) {
@@ -531,12 +551,12 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     }
     if (!tariffSummary) return;
     if (selectedMode === FINANCIAL_RATE_MODES.BILL_DERIVED && derivedAvailable) {
-      tariffSummary.textContent = `${formatRateNumber(derivedRate)} AMD/kWh`;
+      tariffSummary.textContent = `${formatRateNumber(derivedRate)} AMD/${copy.energyUnit}`;
       return;
     }
     if (selectedMode === FINANCIAL_RATE_MODES.CUSTOM_EFFECTIVE) {
       tariffSummary.textContent =
-        customRate === null ? '' : `${formatRateNumber(customRate)} AMD/kWh`;
+        customRate === null ? '' : `${formatRateNumber(customRate)} AMD/${copy.energyUnit}`;
       return;
     }
     const consumptionKwh = currentConsumptionKwh();
@@ -574,6 +594,10 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
   };
   const clearAnalysis = () => {
     if (!lifecycle.isActive()) return;
+    request?.abort();
+    request = null;
+    submit.removeAttribute('aria-busy');
+    setStatus('');
     session.write({
       quickAnalysis: null,
       quickAnalysisStatus: 'idle',
@@ -705,10 +729,30 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
       production: scenario.generation?.monthlyKwh,
       months,
       label: copy.monthlyProduction,
+      energyUnit: copy.energyUnit,
       locale
     });
     resultTitle.textContent = copy.resultsTitle ?? copy.regional;
     resultCopy.textContent = copy.resultsCopy ?? copy.regionalCopy;
+    if (basis) {
+      const source = analysis.production?.source;
+      const output = basis.querySelector('[data-yield-source]');
+      const atlas = source?.provider === 'Global Solar Atlas';
+      const link = document.createElement('a');
+      link.href = atlas
+        ? 'https://globalsolaratlas.info/'
+        : 'https://joint-research-centre.ec.europa.eu/photovoltaic-geographical-information-system-pvgis_en';
+      link.textContent = atlas
+        ? 'Global Solar Atlas · World Bank / ESMAP / Solargis · CC BY 4.0'
+        : 'PVGIS · JRC';
+      const yieldValue = analysis.production?.annualYieldKwhPerKwp;
+      output.replaceChildren(
+        link,
+        ' · ' +
+          new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(yieldValue) +
+          ` ${copy.energyUnit}/kWp`
+      );
+    }
     resultValues.replaceChildren(values, ...(chart ? [chart] : []));
     resultValues.hidden = false;
     resultActions.hidden = false;
@@ -757,6 +801,16 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
   [bill, usage, billKwh]
     .filter(Boolean)
     .forEach((control) => control.addEventListener('input', () => updateMode()));
+  for (const field of [bill, usage, billKwh, effectiveRateInput].filter(Boolean)) {
+    field.addEventListener('blur', () => {
+      if (field.disabled || !field.value.trim()) return;
+      const current = input();
+      if (!current.valid && current.field === field) {
+        field.setAttribute('aria-invalid', 'true');
+        setStatus(current.message ?? copy.invalidNumber, true);
+      }
+    });
+  }
   effectiveRateInput?.addEventListener('input', () => {
     if (tariffMode() !== FINANCIAL_RATE_MODES.CUSTOM_EFFECTIVE) return;
     persistSharedInputs();
@@ -775,7 +829,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     billKwhToggle.setAttribute('aria-expanded', String(!expanded));
     billKwhPanel.hidden = expanded;
     if (billKwh) billKwh.disabled = expanded;
-    billKwhToggle.textContent = expanded ? `${copy.billKwhAction} →` : copy.billKwhRemove;
+    billKwhToggle.textContent = expanded ? copy.billKwhAction : copy.billKwhRemove;
     if (!expanded) {
       billKwh?.focus();
       syncSubmitAvailability();
@@ -828,12 +882,15 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
   document.addEventListener('click', handleTariffPopoverOutsideClick);
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!lifecycle.isActive()) return;
+    if (!lifecycle.isActive() || request) return;
     const current = input();
     if (!current.valid) {
       current.field?.setAttribute('aria-invalid', 'true');
       current.field?.focus();
-      setStatus(current.message ?? copy.waiting, true);
+      setStatus(
+        current.message ?? (current.field === region ? copy.waiting : copy.invalidNumber),
+        true
+      );
       return;
     }
     setResultPanelVisibility(true);
@@ -881,6 +938,19 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
         quickAnalysisIdentity
       });
       render(analysis);
+      if (window.matchMedia('(max-width: 960px)').matches) {
+        resultTitle.tabIndex = -1;
+        resultTitle.focus({ preventScroll: true });
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (result.isConnected && result.dataset.resultState === 'complete')
+              window.scrollTo({
+                top: window.scrollY + result.getBoundingClientRect().top - 90,
+                behavior: 'instant'
+              });
+          })
+        );
+      }
       setStatus('');
     } catch (error) {
       if (!lifecycle.canCommit(controller, request)) return;
@@ -1040,9 +1110,7 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
   selectTariffMode(restoredFinancialRate.mode);
   updateTariffDisplay();
   if (billKwhToggle) {
-    billKwhToggle.textContent = billKwhPanel?.hidden
-      ? `${copy.billKwhAction} →`
-      : copy.billKwhRemove;
+    billKwhToggle.textContent = billKwhPanel?.hidden ? copy.billKwhAction : copy.billKwhRemove;
   }
   const savedQuickAnalysis = saved.quickAnalysis;
   if (savedQuickAnalysis?.scope === 'regional-preliminary') render(savedQuickAnalysis);

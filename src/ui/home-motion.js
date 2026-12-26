@@ -34,6 +34,7 @@ const yerevanTimeFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 const heroImageWidths = [640, 1024, 1600];
+const mobileImageWidths = [480, 800, 1024];
 
 const yerevanTimeParts = (date) => {
   if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return null;
@@ -112,13 +113,13 @@ export const millisecondsUntilNextYerevanHour = (date = new Date()) => {
   );
 };
 
-export const getHeroTimeSrcset = (hour, extension) =>
-  heroImageWidths
-    .map((width) => `/images/hero-time-${hour}-${width}.${extension} ${width}w`)
-    .join(', ');
+export const getHeroFrameUrl = (hour, extension = 'jpg', width = 1600, mobile = false) =>
+  '/images/hero-time-' + hour + (mobile ? '-mobile-' : '-') + width + '.' + extension;
 
-export const getHeroFrameUrl = (hour, extension = 'jpg', width = 1600) =>
-  `/images/hero-time-${hour}-${width}.${extension}`;
+export const getHeroTimeSrcset = (hour, extension, mobile = false) =>
+  (mobile ? mobileImageWidths : heroImageWidths)
+    .map((width) => getHeroFrameUrl(hour, extension, width, mobile) + ' ' + width + 'w')
+    .join(', ');
 
 export const getHeroImageExtension = (source = '') => {
   const match = String(source).match(/\.([a-z0-9]+)(?:[?#].*)?$/i);
@@ -168,10 +169,12 @@ const initHeroTime = (hero, { reducedMotion = false } = {}) => {
   const transitionImages = [...hero.querySelectorAll('[data-hero-time-transition]')];
   if (!image || sources.length === 0) return () => {};
   const frameUrl = (hour, extension) => {
+    const mobile = image.currentSrc.includes('-mobile-');
     const selectedWidth = Number(image.currentSrc.match(/-(\d+)\.(?:avif|webp|jpg)/)?.[1]);
     const requiredWidth = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
-    const width = selectedWidth || heroImageWidths.find((value) => value >= requiredWidth) || 1600;
-    return getHeroFrameUrl(hour, extension, width);
+    const widths = mobile ? mobileImageWidths : heroImageWidths;
+    const width = selectedWidth || widths.find((value) => value >= requiredWidth) || widths.at(-1);
+    return getHeroFrameUrl(hour, extension, width, mobile);
   };
 
   let timer = 0;
@@ -226,10 +229,11 @@ const initHeroTime = (hero, { reducedMotion = false } = {}) => {
         source.removeAttribute('srcset');
       } else {
         const sourceExtension = source.dataset.heroTimeSource;
-        source.srcset = getHeroTimeSrcset(frameHour, sourceExtension);
+        source.srcset = getHeroTimeSrcset(frameHour, sourceExtension, Boolean(source.media));
       }
     }
-    image.srcset = getHeroTimeSrcset(frameHour, 'jpg');
+    const useMobileJpeg = jpegOnly && window.matchMedia('(max-width: 680px)').matches;
+    image.srcset = getHeroTimeSrcset(frameHour, 'jpg', useMobileJpeg);
     image.src = getHeroFrameUrl(frameHour, 'jpg');
   };
 
@@ -557,7 +561,8 @@ const initHeroTime = (hero, { reducedMotion = false } = {}) => {
   image.addEventListener('load', queueSunMarkerSync);
   window.addEventListener('resize', queueSunMarkerSync, { passive: true });
   heroResizeObserver?.observe(hero);
-  void runDayCycleIntro();
+  // On a small screen keep the initial frame, then follow the scheduled time updates.
+  if (!window.matchMedia('(max-width: 960px)').matches) void runDayCycleIntro();
   scheduleUpdate();
 
   return () => {

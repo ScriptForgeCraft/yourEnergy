@@ -10,7 +10,10 @@ export const parseDecimalNumber = (value) => {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (typeof value !== 'string') return null;
 
-  const compact = value.trim().replace(/[\s\u00a0\u202f]/gu, '');
+  const trimmed = value.trim();
+  if (/\s/u.test(trimmed) && !/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/u.test(trimmed))
+    return null;
+  const compact = trimmed.replace(/[ \u00a0\u202f]/gu, '');
   if (!compact || !/^[+-]?[\d.,]+$/u.test(compact)) return null;
 
   const sign = compact.startsWith('-') ? '-' : compact.startsWith('+') ? '+' : '';

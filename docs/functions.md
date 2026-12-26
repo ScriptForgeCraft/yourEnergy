@@ -90,7 +90,7 @@ Request:
 This endpoint powers the consumer Quick Calculator. `regionId` must be one of
 the eleven versioned Armenian regional benchmarks in
 `src/data/regions/armenia.js`. Its coordinate is a product-configured regional
-reference for PVGIS only: it is never returned as a visitor's address or
+reference for the yield model. It is never returned as a visitor's address or
 confirmed property point. The endpoint uses the same server-side PVGIS adapter,
 cache, 1 kWp/14% normalisation, PriceBook and pure `buildSolarAnalysis` engine
 as the detailed endpoint, returning `scope: "regional-preliminary"`.
@@ -103,8 +103,12 @@ daytime rate as a preliminary reference assumption. Around the 200/400 kWh
 rate discontinuities it chooses the nearest valid bracket boundary (lower on a
 tie), so resolution cannot oscillate. An optional `{ "tariff": {
 "rateAmdPerKwh": 45 } }` is the only override accepted; it remains labelled
-user-provided effective tariff. Provider or cache failure returns the normal
-error envelope and never substitutes values.
+user-provided effective tariff. For provider timeout, outage or invalid response only, Quick uses the
+matching annual and monthly PVOUT values in `src/data/regions/solar-atlas.js`.
+The source is identified as an estimate. The Atlas output already includes modeled
+losses. Applying the PVGIS loss again would understate production. Missing cache
+bindings and invalid configuration remain errors. Property-specific requests
+always require the requested provider data.
 
 ### `POST /api/analysis`
 

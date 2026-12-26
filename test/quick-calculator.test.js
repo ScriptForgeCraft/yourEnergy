@@ -63,6 +63,23 @@ const pvgisResponse = () =>
     { headers: { 'content-type': 'application/json' } }
   );
 
+test('Quick renders simple payback only when the system price is available', () => {
+  const scenario = { financial: { paybackRangeYears: { min: 2.36, max: 3.32 } } };
+  const commercialEstimate = {
+    available: true,
+    rangeAmd: { p25: 710000, p50: 760000, p75: 810000 }
+  };
+  const payback = (estimate) =>
+    buildQuickResultMetrics({
+      scenario,
+      commercialEstimate: estimate,
+      copy: calculatorModes.ru.quick,
+      locale: 'ru-RU'
+    }).metrics.find((m) => m.id === 'simple-payback');
+  assert.equal(payback(commercialEstimate).value, '≈ 2,4–3,3 г.');
+  assert.equal(payback({ available: false }), undefined);
+});
+
 test('Quick result presents only homeowner metrics and gates savings on a financial value', () => {
   const scenario = {
     system: { panelCount: 11, capacityKwp: 7.15 },
@@ -253,9 +270,13 @@ test('quick endpoint accepts a bill without tariff UI and resolves the automatic
     }
   });
   const unavailableBody = await unavailable.json();
-  assert.equal(unavailable.status, 503);
-  assert.equal(unavailableBody.error.code, 'PVGIS_UNAVAILABLE');
-  assert.equal(unavailableBody.data, undefined);
+  assert.equal(unavailable.status, 200);
+  const fallback = unavailableBody.data.analysis;
+  assert.equal(fallback.production.source.provider, 'Global Solar Atlas');
+  assert.equal(fallback.production.annualYieldKwhPerKwp, 1608.376);
+  assert.ok(fallback.assumptions.includes('REGIONAL_SOLAR_ATLAS_BENCHMARK'));
+  assert.equal(fallback.property.confirmed, false);
+  assert.equal(fallback.selectedScenario.generation.monthlyKwh.length, 12);
 });
 
 test('Quick server ignores browser-supplied official registry descriptors and cannot be spoofed', async () => {

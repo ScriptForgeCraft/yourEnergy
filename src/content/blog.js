@@ -6,10 +6,9 @@ const VERIFIED_DATE = '2026-09-14';
 export const BLOG_COPY = Object.freeze({
   ru: {
     journal: 'YOURENERGY · журнал',
-    heroBefore: 'Идеи. Технологии.',
-    heroAccent: 'Чистая энергия.',
-    heroText:
-      'Практичные статьи о солнечной энергии для дома и бизнеса в Армении — без лишнего шума и неподтверждённых обещаний.',
+    heroBefore: 'Солнечная энергия',
+    heroAccent: 'в Армении',
+    heroText: 'Как выбрать панели, оценить затраты и следить за выработкой станции.',
     searchLabel: 'Поиск по статьям',
     searchPlaceholder: 'Поиск по статьям…',
     allArticles: 'Все статьи',
@@ -35,10 +34,9 @@ export const BLOG_COPY = Object.freeze({
   },
   en: {
     journal: 'YOURENERGY · journal',
-    heroBefore: 'Ideas. Technology.',
-    heroAccent: 'Clean energy.',
-    heroText:
-      'Practical articles about solar energy for homes and businesses in Armenia — without noise or unsupported promises.',
+    heroBefore: 'Solar power',
+    heroAccent: 'in Armenia',
+    heroText: 'Learn how to choose panels, plan installation costs and track energy production.',
     searchLabel: 'Search articles',
     searchPlaceholder: 'Search articles…',
     allArticles: 'All articles',
@@ -64,10 +62,9 @@ export const BLOG_COPY = Object.freeze({
   },
   hy: {
     journal: 'YOURENERGY · ամսագիր',
-    heroBefore: 'Գաղափարներ. Տեխնոլոգիաներ.',
-    heroAccent: 'Մաքուր էներգիա.',
-    heroText:
-      'Արևային էներգիայի գործնական հոդվածներ Հայաստանի տների և բիզնեսների համար՝ առանց ավելորդ աղմուկի և չստուգված խոստումների։',
+    heroBefore: 'Արևային էներգիա',
+    heroAccent: 'Հայաստանում',
+    heroText: 'Ինչպես ընտրել վահանակներ, հաշվարկել ծախսերը և հետևել կայանի արտադրանքին։',
     searchLabel: 'Որոնել հոդվածներ',
     searchPlaceholder: 'Որոնել հոդվածներ…',
     allArticles: 'Բոլոր հոդվածները',

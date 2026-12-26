@@ -22,7 +22,7 @@ export const equipmentProductHref = (productId, locale) => {
   if (typeof productId !== 'string' || !productId.trim()) return null;
   const language = localeCode(locale);
   const route = language === 'hy' ? '/equipment/' : `/${language}/equipment/`;
-  return `${route}?product=${encodeURIComponent(productId)}`;
+  return `${route}${encodeURIComponent(productId)}/`;
 };
 
 // Rendering reads the controller's single state object; it owns no session or requests.
@@ -465,11 +465,6 @@ export const createCalculatorResultsView = ({
     const overview = element('section', 'pro-result-hero');
     const overviewHeading = element('div', 'pro-result-hero__content');
     overviewHeading.append(
-      element(
-        'p',
-        'pro-result-hero__eyebrow',
-        resultsCopy.overviewEyebrow ?? 'Recommended solar system'
-      ),
       element(
         'h3',
         '',

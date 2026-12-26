@@ -3,9 +3,7 @@
    estimate stays compact while the professional workspace can expose all of
    its map and coordinate controls at once. */
 .calculator-page--professional {
-  background:
-    radial-gradient(circle at 68% 19%, rgb(213 237 255 / 65%), transparent 31rem),
-    linear-gradient(180deg, #f5faff 0%, #fff 78%);
+  background: var(--color-subtle);
 }
 
 .calculator-page--professional .container:not(.header-row) {
@@ -13,7 +11,7 @@
 }
 
 .calculator-page--professional .calculator-hero--professional.section {
-  padding: calc(var(--header-height) + 2.1rem) 0 1.8rem;
+  padding: 2.1rem 0 1.8rem;
 }
 
 .professional-hero__inner {
@@ -29,13 +27,13 @@
   align-items: center;
   gap: 0.46rem;
   margin: 0 0 0.46rem;
-  color: #56718f;
+  color: var(--color-secondary);
   font-size: 0.78rem;
   font-weight: 700;
 }
 
 .calculator-breadcrumb a {
-  color: #466583;
+  color: var(--color-body);
 }
 
 .calculator-breadcrumb svg {
@@ -54,7 +52,7 @@
 .calculator-page--professional .calculator-hero h1 + p {
   max-width: 31rem;
   margin-top: 0.52rem;
-  color: #4d6684;
+  color: var(--color-body);
   font-size: 0.95rem;
   line-height: 1.45;
 }
@@ -106,7 +104,7 @@
 
 .calculator-page--professional .wizard-progress button {
   min-height: 61px;
-  color: #11284d;
+  color: var(--color-ink);
   font-size: 0.78rem;
 }
 
@@ -114,33 +112,44 @@
   width: 2.45rem;
   height: 2.45rem;
   border: 0;
-  background: #b1d3ff;
+  background: #e2e6e9;
+  font-weight: 650;
   font-size: 0.82rem;
 }
 
 .calculator-page--professional .wizard-progress button[aria-current='step'] {
-  color: #0875ed;
+  color: var(--color-ink);
 }
 
-.calculator-page--professional .wizard-progress button[aria-current='step'] span,
+.calculator-page--professional .wizard-progress button[aria-current='step'] span {
+  color: var(--color-ink);
+  background: var(--color-yellow);
+}
 .calculator-page--professional .wizard-progress button[data-step-state='complete'] span {
-  background: linear-gradient(140deg, #117cf5, #0069ef);
-  box-shadow: 0 8px 16px rgb(0 112 240 / 22%);
+  color: white;
+  background: var(--color-ink);
 }
 
 .professional-quick-switch {
   display: grid;
-  grid-template-columns: 1.3rem minmax(0, 1fr);
+  grid-template-columns: 1.3rem auto;
   gap: 0.6rem;
-  width: min(15rem, 20vw);
+  width: max-content;
+  min-width: 9rem;
+  justify-content: center;
   min-height: 48px;
   align-items: center;
-  border: 1px solid #1779ee;
+  border: 1px solid #adb6bd;
   border-radius: 0.62rem;
   padding: 0.54rem 0.76rem;
-  color: #0757c6;
+  color: var(--color-ink);
   background: rgb(255 255 255 / 70%);
-  box-shadow: 0 8px 20px rgb(30 111 212 / 7%);
+  box-shadow: 0 8px 20px rgb(26 32 38 / 7%);
+}
+
+.professional-quick-switch:hover {
+  border-color: var(--color-ink);
+  background: white;
 }
 
 .professional-quick-switch > svg {
@@ -155,12 +164,12 @@
 }
 
 .professional-quick-switch strong {
-  color: #0757c6;
-  font-size: 0.77rem;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
 }
 
 .professional-quick-switch small {
-  color: #5c7592;
+  color: var(--color-secondary);
   font-size: 0.61rem;
   line-height: 1.22;
 }
@@ -189,6 +198,7 @@
   grid-template-columns: minmax(0, 0.975fr) minmax(32rem, 1fr);
   column-gap: clamp(0.75rem, 1.35vw, 1.25rem);
   align-items: stretch;
+  grid-template-rows: auto 1fr;
   border: 0;
   border-radius: 0;
   padding: 0;
@@ -250,20 +260,21 @@
 .calculator-page--professional .wizard-step__heading > span {
   width: 2.65rem;
   height: 2.65rem;
-  background: linear-gradient(140deg, #167ef4, #0068ee);
-  box-shadow: 0 7px 14px rgb(0 112 240 / 19%);
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font-weight: 750;
   font-size: 1.1rem;
 }
 
 .calculator-page--professional .wizard-step__heading h2 {
   margin: 0.04rem 0 0.22rem;
-  color: #0b2146;
+  color: var(--color-ink);
   font-size: clamp(1.45rem, 2.1vw, 2.05rem);
 }
 
 .calculator-page--professional .wizard-step__heading p {
   max-width: 37rem;
-  color: #4b6581;
+  color: var(--color-body);
   font-size: 0.88rem;
 }
 
@@ -283,7 +294,7 @@
   gap: 0.5rem;
   min-height: 3.05rem;
   padding: 0.55rem 0.85rem;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .location-methods .button svg,
@@ -295,38 +306,38 @@
 
 .location-methods .button--outline {
   border-color: #edf1f7;
-  color: #172a4b;
-  background: #f5f8fc;
+  color: var(--color-ink);
+  background: var(--color-subtle);
   box-shadow: none;
 }
 
 .location-methods .button--outline.is-selected {
-  border-color: #147af3;
-  color: #0670ed;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
   background: #fff;
-  box-shadow: inset 0 0 0 1px rgb(20 122 243 / 8%);
+  box-shadow: inset 0 0 0 1px var(--color-ink);
 }
 
-.location-address-field {
+.wizard-step .location-address-field {
   position: relative;
-  display: grid !important;
+  display: grid;
   grid-template-columns: 1.3rem minmax(0, 1fr) 1rem;
   gap: 0.6rem;
   align-items: center;
   min-height: var(--professional-control-height);
   height: var(--professional-control-height);
-  margin: 0.68rem 0 0 !important;
+  margin-block: 0.68rem 0;
   border: 1px solid #d3e0ec;
   border-radius: 0.56rem;
   padding: 0 0.75rem;
-  color: #0d2d59;
+  color: var(--color-ink);
   background: #fff;
 }
 
 .location-address-field > svg {
   width: 1.15rem;
   height: 1.15rem;
-  color: #0d2c58;
+  color: var(--color-ink);
 }
 
 .location-address-field .location-address-field__clear {
@@ -344,8 +355,8 @@
 
 .location-address-field .location-address-field__clear:hover,
 .location-address-field .location-address-field__clear:focus-visible {
-  color: #0b70e4;
-  background: #eaf4ff;
+  color: var(--color-ink);
+  background: var(--color-subtle);
 }
 
 .location-address-field .location-address-field__clear svg {
@@ -362,9 +373,9 @@
   padding: 0;
   outline: 0;
   box-shadow: none;
-  color: #10284c;
+  color: var(--color-ink);
   background: transparent;
-  font-size: 0.78rem;
+  font-size: 1rem;
 }
 
 /* Chromium otherwise paints its own blue autofill layer. Keep that state
@@ -372,30 +383,30 @@
 .calculator-page--professional .wizard-step .location-address-field input:-webkit-autofill,
 .calculator-page--professional .wizard-step .location-address-field input:-webkit-autofill:hover,
 .calculator-page--professional .wizard-step .location-address-field input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #10284c;
-  caret-color: #10284c;
+  -webkit-text-fill-color: var(--color-ink);
+  caret-color: var(--color-ink);
   box-shadow: 0 0 0 1000px #fff inset;
 }
 
 .calculator-page--professional .location-address-field:focus-within {
-  border-color: #147af3;
-  box-shadow: 0 0 0 3px rgb(20 122 243 / 12%);
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 3px rgb(26 32 38 / 12%);
 }
 
 .calculator-page--professional .location-address-disclosure {
   display: block;
   margin-top: 0.42rem;
-  color: #5c7491;
-  font-size: 0.67rem;
-  font-weight: 540;
+  color: var(--color-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.35;
 }
 
 .calculator-page--professional .location-search-attribution {
   display: block;
   margin-top: 0.18rem;
-  color: #6d8098;
-  font-size: 0.62rem;
+  color: var(--color-secondary);
+  font-size: 0.75rem;
   line-height: 1.3;
 }
 
@@ -417,7 +428,7 @@
 
 .location-search-results__title {
   margin: 0.2rem 0.35rem 0.3rem;
-  color: #4e6886;
+  color: var(--color-body);
   font-size: 0.67rem;
   font-weight: 720;
 }
@@ -427,7 +438,7 @@
   border: 0;
   border-radius: 0.4rem;
   padding: 0.56rem 0.62rem;
-  color: #173056;
+  color: var(--color-ink);
   background: transparent;
   cursor: pointer;
   font: inherit;
@@ -438,8 +449,8 @@
 
 .location-search-results__option:hover,
 .location-search-results__option:focus-visible {
-  color: #006be8;
-  background: #edf7ff;
+  color: var(--color-ink);
+  background: var(--color-subtle);
 }
 
 .calculator-page--professional .location-picker-grid {
@@ -452,35 +463,40 @@
 .calculator-page--professional .location-picker {
   display: grid;
   gap: 0.32rem;
-  color: #0b2146;
-  font-size: 0.72rem;
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 0.875rem;
   font-weight: 760;
 }
 
+.calculator-page--professional .location-picker > span {
+  color: var(--color-body);
+  font-weight: 600;
+}
 .calculator-page--professional .location-picker select {
   min-height: var(--professional-control-height);
   height: var(--professional-control-height);
   border: 1px solid #d5e1ec;
   border-radius: 0.56rem;
   padding-left: 0.75rem;
-  color: #172a4b;
+  color: var(--color-ink);
   background-color: #fff;
   font: inherit;
-  font-size: 0.73rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .calculator-page--professional .location-picker select:disabled {
   color: #8496aa;
-  background: #f4f7fa;
+  background-color: var(--color-subtle);
   cursor: not-allowed;
 }
 
 .calculator-page--professional .location-picker-help {
   display: block;
   margin-top: 0.42rem;
-  color: #5c7491;
-  font-size: 0.67rem;
+  color: var(--color-secondary);
+  font-size: 0.8125rem;
   font-weight: 540;
   line-height: 1.35;
 }
@@ -490,7 +506,7 @@
   border: 0;
   border-radius: 0.6rem;
   padding: 0.75rem 0.9rem 0.86rem;
-  background: linear-gradient(120deg, #f5f9fe, #f0f6fc);
+  background: var(--color-subtle);
 }
 
 .calculator-page--professional .professional-panel--coordinates > summary {
@@ -499,7 +515,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  color: #12294d;
+  color: var(--color-ink);
   cursor: pointer;
   font-size: 0.76rem;
   font-weight: 780;
@@ -514,7 +530,7 @@
   width: 1rem;
   height: 1rem;
   flex: 0 0 auto;
-  color: #607895;
+  color: var(--color-secondary);
   transition: transform 160ms ease;
 }
 
@@ -523,7 +539,7 @@
 }
 
 .calculator-page--professional .professional-panel--coordinates > summary:focus-visible {
-  outline: 2px solid #147af3;
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
 
@@ -544,7 +560,7 @@
 
 .calculator-page--professional .professional-panel__title h3 {
   margin: 0;
-  color: #12294d;
+  color: var(--color-ink);
   font-size: 0.76rem;
 }
 
@@ -554,7 +570,7 @@
   gap: 0.32rem;
   border: 0;
   padding: 0;
-  color: #006ded;
+  color: var(--color-ink);
   background: transparent;
   cursor: pointer;
   font: inherit;
@@ -573,7 +589,7 @@
 
 .calculator-page--professional .wizard-coordinates label {
   margin: 0.55rem 0 0;
-  color: #405c7b;
+  color: var(--color-body);
   font-size: 0.71rem;
 }
 
@@ -584,7 +600,7 @@
   border: 1px solid #d0deeb;
   border-radius: 0.52rem;
   padding: 0 0.78rem;
-  color: #172a4b;
+  color: var(--color-ink);
   background: #fff;
   font-size: 0.78rem;
   font-weight: 700;
@@ -602,20 +618,20 @@
 .professional-location-actions .button--outline {
   min-width: 7rem;
   border-color: #d4e0eb;
-  color: #10294e;
+  color: var(--color-ink);
   background: #fff;
   box-shadow: none;
 }
 
 .professional-location-actions .button:not(.button--outline) {
   min-width: min(16rem, 58%);
-  color: #fff;
-  background: linear-gradient(135deg, #087af4, #0069ef);
-  box-shadow: 0 10px 20px rgb(0 104 237 / 22%);
+  color: var(--color-ink);
+  background: var(--color-yellow);
+  box-shadow: var(--shadow-sm);
 }
 
 .professional-location-actions .button:not(.button--outline):hover {
-  background: linear-gradient(135deg, #258cf7, #0874f1);
+  background: #ffcf42;
 }
 
 .calculator-page--professional .wizard-map-wrap--location .wizard-map.property-map {
@@ -647,7 +663,7 @@
   min-height: 2.65rem;
   border: 0;
   padding: 0 0.9rem;
-  color: #344c6a;
+  color: var(--color-body);
   background: transparent;
   cursor: pointer;
   font: inherit;
@@ -660,12 +676,12 @@
 }
 
 .wizard-map__layers button.is-active {
-  color: #096fe9;
+  color: var(--color-ink);
   background: #fff;
 }
 
 .wizard-map__data-title span {
-  color: #466584;
+  color: var(--color-body);
   font-weight: 650;
 }
 
@@ -694,7 +710,7 @@
 }
 
 .map-data-icon--chart {
-  color: #087bf5;
+  color: var(--color-ink);
   background: #e8f3ff;
 }
 
@@ -721,7 +737,7 @@
   margin-top: 2.15rem;
   border: 1px solid #e1edf7;
   border-radius: 0.8rem;
-  background: linear-gradient(105deg, #f4fbff, #edf7ff);
+  background: linear-gradient(105deg, #f4fbff, var(--color-subtle));
   box-shadow: 0 9px 25px rgb(27 92 140 / 5%);
 }
 
@@ -744,7 +760,7 @@
   height: 3rem;
   place-items: center;
   border-radius: 50%;
-  color: #0879f4;
+  color: var(--color-ink);
   background: #e2f1ff;
 }
 
@@ -776,7 +792,7 @@
   line-height: 1.3;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1420px) {
   .calculator-page--professional .container:not(.header-row) {
     width: min(calc(100% - 48px), 90rem);
   }
@@ -839,6 +855,7 @@
 
   .calculator-page--professional .location-methods {
     order: 4;
+    margin-top: 1rem;
   }
 
   .calculator-page--professional .location-picker-grid {
@@ -914,8 +931,11 @@
 }
 
 @media (max-width: 620px) {
+  .calculator-page--professional .container:not(.header-row) {
+    width: calc(100% - 32px);
+  }
   .calculator-page--professional .calculator-hero--professional.section {
-    padding-top: calc(var(--header-height) + 1.15rem);
+    padding-block: 1.15rem 0.75rem;
   }
 
   .calculator-page--professional .wizard-progress {
@@ -927,7 +947,8 @@
   }
 
   .professional-quick-switch {
-    margin-top: 1rem;
+    margin-top: 0;
+    width: 100%;
   }
 
   .calculator-page--professional .wizard-step[data-wizard-step='0'] > .wizard-step__heading,
@@ -960,8 +981,8 @@
     min-width: 0;
     min-height: 2.8rem;
     padding-inline: 0.55rem;
-    font-size: 0.68rem;
-    line-height: 1.22;
+    font-size: 0.8125rem;
+    line-height: 1.25;
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -995,4 +1016,19 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+}
+
+.professional-hero__inner,
+.professional-hero__controls {
+  min-width: 0;
+}
+@media (min-width: 1421px) {
+  .professional-hero__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(46rem, 1.2fr);
+  }
+}
+
+.wizard-map .leaflet-control-attribution a {
+  text-decoration: underline;
+  color: #075579;
 }

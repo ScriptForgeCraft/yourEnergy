@@ -56,25 +56,6 @@
   font-size: clamp(1rem, 1.05vw, 1.14rem);
   line-height: 1.68;
 }
-.about-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 18px;
-  color: var(--about-green-dark);
-  font-size: 0.7rem;
-  font-weight: 850;
-  letter-spacing: 0.14em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-.about-kicker::before {
-  width: 28px;
-  height: 1px;
-  flex: 0 0 auto;
-  background: currentcolor;
-  content: '';
-}
 
 /* Hero */
 .about-hero {
@@ -183,7 +164,7 @@
   color: #fff;
   font-size: clamp(2.2rem, 4vw, 4.3rem);
   font-weight: 840;
-  letter-spacing: -0.085em;
+  letter-spacing: -0.045em;
 }
 .about-hero h1 mark {
   color: var(--about-yellow);
@@ -285,16 +266,7 @@
   background: var(--about-sand);
   box-shadow: 0 26px 80px rgb(0 0 0 / 18%);
 }
-.about-hero__route-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 18px;
-  color: var(--about-green-dark);
-  font-size: 0.67rem;
-  font-weight: 820;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
+
 .about-hero__route h2 {
   max-width: 9ch;
   margin: 17px 0 19px;
@@ -797,9 +769,6 @@
   gap: clamp(48px, 11vw, 206px);
   align-items: center;
 }
-.about-company .about-kicker {
-  color: #82dfb0;
-}
 .about-company .about-copy h2 {
   color: #fff;
 }
@@ -892,8 +861,8 @@
   gap: 18px;
   padding: 13px clamp(21px, 2.6vw, 30px) 15px;
   border-top: 1px solid #e8eeeb;
-  color: #7c8988;
-  font-size: 0.64rem;
+  color: #526574;
+  font-size: 0.85rem;
   line-height: 1.45;
 }
 
@@ -1165,9 +1134,7 @@
   .about-section {
     padding-block: 56px;
   }
-  .about-kicker {
-    font-size: 0.63rem;
-  }
+
   .about-hero {
     padding-block: calc(var(--header-height) + 58px) 60px;
   }
@@ -1320,4 +1287,15 @@
     transform: none;
     animation: none;
   }
+}
+
+.about-hero .about-hero__copy h1 {
+  max-width: 18ch;
+  text-wrap: balance;
+  font-size: var(--page-title);
+  line-height: 1.07;
+  margin-bottom: 18px;
+}
+.about-hero .about-hero__signals :is(small, strong) {
+  font-size: 0.95rem;
 }

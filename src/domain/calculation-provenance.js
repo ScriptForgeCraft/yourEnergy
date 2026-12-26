@@ -127,7 +127,9 @@ export const buildCalculationBasis = ({
             sourceType:
               production?.source?.provider === 'PVGIS'
                 ? CALCULATION_BASIS_SOURCE_TYPE.PVGIS_RESULT
-                : CALCULATION_BASIS_SOURCE_TYPE.UNAVAILABLE,
+                : production?.source?.provider === 'Global Solar Atlas'
+                  ? CALCULATION_BASIS_SOURCE_TYPE.REGIONAL_REFERENCE
+                  : CALCULATION_BASIS_SOURCE_TYPE.UNAVAILABLE,
             annualYieldKwhPerKwp: toPositiveNumberOrNull(production?.annualYieldKwhPerKwp),
             source: sourceReference(production?.source),
             configuration: config

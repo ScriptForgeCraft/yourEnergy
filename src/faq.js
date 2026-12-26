@@ -21,7 +21,7 @@ export const initFaq = () => {
   const noResults = page.querySelector('[data-faq-no-results]');
   const title = page.querySelector('[data-faq-results-title]');
   const count = page.querySelector('[data-faq-results-count]');
-  const categories = [...page.querySelectorAll('[data-faq-category]')];
+  const categories = [...page.querySelectorAll('button[data-faq-category]')];
   const items = [...page.querySelectorAll('[data-faq-item]')];
   const categoryIds = new Set(categories.map((category) => category.dataset.faqCategory));
   let activeCategory = 'all';
@@ -102,6 +102,7 @@ export const initFaq = () => {
     category.addEventListener('click', () => {
       const nextCategory = category.dataset.faqCategory;
       if (!categoryIds.has(nextCategory)) return;
+      if (search) search.value = '';
       activeCategory = nextCategory;
       syncingLocation = true;
       closeItems();

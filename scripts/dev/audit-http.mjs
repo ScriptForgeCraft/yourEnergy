@@ -46,7 +46,7 @@ try {
     } else if (missing) {
       const body = await check(`${pagePath(page.locale)}audit-does-not-exist/`, 404);
       assert.match(body, new RegExp(`<html lang=['"]${page.locale}['"]`));
-      assert.doesNotMatch(body, /name=['"]robots['"][^>]*noindex/u);
+      assert.match(body, /name=['"]robots['"][^>]*noindex/u);
     } else {
       const body = await check(page.path, 200);
       assert.match(body, new RegExp(`<html lang=['"]${page.locale}['"]`));

@@ -50,9 +50,9 @@ const normalizePriceBook = (input = {}) => {
   const validRateOrder = p25 !== null && p50 !== null && p75 !== null && p25 <= p50 && p50 <= p75;
   const validDateRange =
     validFrom !== null &&
-    ((status === PRICEBOOK_STATUS.OWNER_MANAGED && validUntil === null) ||
+    ((status === PRICEBOOK_STATUS.OWNER_MANAGED && input.validUntil == null) ||
       (validUntil !== null && validFrom <= validUntil));
-  const validReviewDate = reviewBy === null || reviewBy >= validFrom;
+  const validReviewDate = input.reviewBy == null || (reviewBy !== null && reviewBy >= validFrom);
 
   if (
     !validRateOrder ||
@@ -154,6 +154,8 @@ export const buildCommercialEstimate = ({ capacityKwp, priceBook, at = new Date(
   if (normalized.currency !== 'AMD') return unavailableEstimate('UNSUPPORTED_CURRENCY');
 
   const scale = capacity * 1_000;
+  if (!Number.isFinite(scale * normalized.ratesAmdPerWp.p75))
+    return unavailableEstimate('INVALID_CAPACITY');
   const rangeAmd = {
     p25: roundTo(scale * normalized.ratesAmdPerWp.p25),
     p50: roundTo(scale * normalized.ratesAmdPerWp.p50),

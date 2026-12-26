@@ -3,27 +3,27 @@
   <div class='process-stage__frame'>
     <div class='process-stage__ambient' aria-hidden='true'><span></span><span></span><span
       ></span></div>
-    <picture class='process-stage__background' aria-hidden='true'>
-      <source
-        type='image/avif'
-        srcset='/images/process-background-640.avif 640w, /images/process-background-1024.avif 1024w, /images/process-background-1536.avif 1536w'
-        sizes='100vw'
-      />
-      <source
-        type='image/webp'
-        srcset='/images/process-background-640.webp 640w, /images/process-background-1024.webp 1024w, /images/process-background-1536.webp 1536w'
-        sizes='100vw'
-      />
-      <img
-        src='/images/process-background-1536.jpg'
-        width='1536'
-        height='1024'
-        alt=''
-        loading='eager'
-        fetchpriority='low'
-        decoding='async'
-      />
-    </picture>
+    <template data-process-picture><picture class='process-stage__background' aria-hidden='true'>
+        <source
+          type='image/avif'
+          srcset='/images/process-background-640.avif 640w, /images/process-background-1024.avif 1024w, /images/process-background-1536.avif 1536w'
+          sizes='100vw'
+        />
+        <source
+          type='image/webp'
+          srcset='/images/process-background-640.webp 640w, /images/process-background-1024.webp 1024w, /images/process-background-1536.webp 1536w'
+          sizes='100vw'
+        />
+        <img
+          src='/images/process-background-1536.jpg'
+          width='1536'
+          height='1024'
+          alt=''
+          loading='lazy'
+          fetchpriority='low'
+          decoding='async'
+        />
+      </picture></template>
 
     <nav class='process-progress' aria-label='{{processStory.progressLabel}}'>
       <span class='process-progress__track' aria-hidden='true'><i
@@ -57,28 +57,32 @@
           aria-labelledby='process-step-title-{{number}}'
           aria-hidden='{{ariaHidden}}'
         >
-          <picture class='process-state__media' aria-hidden='true' data-process-media>
-            <source
-              type='image/avif'
-              srcset='{{image.avifSrcset}}'
-              sizes='(min-width: 768px) 52vw, 100vw'
-            />
-            <source
-              type='image/webp'
-              srcset='{{image.webpSrcset}}'
-              sizes='(min-width: 768px) 52vw, 100vw'
-            />
-            <img
-              src='{{image.src}}'
-              srcset='{{image.jpegSrcset}}'
-              sizes='(min-width: 768px) 52vw, 100vw'
-              width='{{image.width}}'
-              height='{{image.height}}'
-              alt=''
-              loading='lazy'
-              decoding='async'
-            />
-          </picture>
+          <template data-process-picture><picture
+              class='process-state__media'
+              aria-hidden='true'
+              data-process-media
+            >
+              <source
+                type='image/avif'
+                srcset='{{image.avifSrcset}}'
+                sizes='(min-width: 768px) 52vw, 100vw'
+              />
+              <source
+                type='image/webp'
+                srcset='{{image.webpSrcset}}'
+                sizes='(min-width: 768px) 52vw, 100vw'
+              />
+              <img
+                src='{{image.src}}'
+                srcset='{{image.jpegSrcset}}'
+                sizes='(min-width: 768px) 52vw, 100vw'
+                width='{{image.width}}'
+                height='{{image.height}}'
+                alt=''
+                loading='lazy'
+                decoding='async'
+              />
+            </picture></template>
 
           <div class='process-state__copy' data-process-copy>
             <h3 id='process-step-title-{{number}}' class='process-state__title'>

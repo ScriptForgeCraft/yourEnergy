@@ -20,10 +20,7 @@ import { createProcessImageContext } from '../../src/config/process-images.js';
 import { BLOG_COPY, getBlogPath } from '../../src/content/blog.js';
 import { PROJECT_CASES } from '../../src/content/project-cases.js';
 import { EQUIPMENT_COPY, SPEC_LABELS } from '../../src/data/equipment/showroom/translations.js';
-import {
-  formatProductCount,
-  isWarrantyLabel
-} from '../../src/data/equipment/showroom/equipment-i18n.js';
+import { isWarrantyLabel } from '../../src/data/equipment/showroom/equipment-i18n.js';
 import { createEquipmentCatalog } from '../../src/data/equipment/showroom/catalog.js';
 
 import { pagePath } from '../../src/config/routes.js';
@@ -64,10 +61,8 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       eyebrow: 'Արևային հաշվիչ',
       title: 'Պարզեք Ձեր արևային ներուժը',
       label: 'Հաշվիչի ռեժիմ',
-      quick: 'Արագ և պարզ',
-      quickCopy: '2 քայլ, նախնական արդյունք',
-      professional: 'Մասնագիտական հաշվարկ',
-      professionalCopy: 'Ընդլայնված կարգավորումներ։',
+      quick: 'Արագ',
+      professional: 'Մասնագիտական',
       unavailable: 'Մասնագիտական ռեժիմը հիմա հասանելի չէ։',
       migration: {
         title: 'Հաշվիչը տեղափոխվել է',
@@ -79,10 +74,8 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       eyebrow: 'Солнечный калькулятор',
       title: 'Узнайте потенциал солнечной энергии',
       label: 'Режим калькулятора',
-      quick: 'Быстро и просто',
-      quickCopy: '2 шага, предварительный результат',
-      professional: 'Профессиональный расчёт',
-      professionalCopy: 'Расширенные настройки.',
+      quick: 'Быстрый',
+      professional: 'Профессиональный',
       unavailable: 'Профессиональный режим сейчас недоступен.',
       migration: {
         title: 'Калькулятор переехал',
@@ -94,10 +87,8 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       eyebrow: 'Solar calculator',
       title: 'See your solar potential',
       label: 'Calculator mode',
-      quick: 'Quick & Easy',
-      quickCopy: '2 steps, preliminary result',
-      professional: 'Professional Calculation',
-      professionalCopy: 'Advanced Settings.',
+      quick: 'Quick',
+      professional: 'Professional',
       unavailable: 'Professional mode is temporarily unavailable.',
       migration: {
         title: 'The calculator has moved',
@@ -129,6 +120,13 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       ...content.hero,
       quickCalculator: {
         ...content.hero.quickCalculator,
+        price: calculatorModes[content.locale].quick.systemCost,
+        details: { ru: 'Расчёт по месяцам', hy: 'Ամսական հաշվարկ', en: 'Monthly breakdown' }[
+          content.locale
+        ],
+        billMode: calculatorModes[content.locale].quick.bill,
+        usageMode: calculatorModes[content.locale].quick.usage,
+        modeLabel: calculatorModes[content.locale].quick.mode,
         regions: ARMENIA_REGIONAL_BENCHMARKS.map(({ id }) => ({
           id,
           label: regionLabels[content.locale]?.[id] ?? id
@@ -505,6 +503,7 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
     });
     const projectHref = (slug) => projectCasePath(content.locale, slug);
     const projectView = (item) => ({
+      hasImage: copy.catalog.find((entry) => entry.image === item.image) === item,
       ...item,
       href: projectHref(item.slug),
       action: copy.featured.action,
@@ -520,13 +519,9 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
 
     const featuredSource = copy.catalog.find((item) => item.slug === FEATURED_PROJECT_CASE_SLUG);
     if (!featuredSource) throw new Error('Missing featured project in project catalog.');
-    const featured = {
-      ...projectView(featuredSource),
-      kicker: copy.featured.kicker,
-      galleryAction: copy.featured.galleryAction
-    };
+    const featured = projectView(featuredSource);
     const items = copy.catalog
-      .filter((item) => item.showInGrid !== false)
+      .slice()
       .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0))
       .map(projectView);
 
@@ -579,22 +574,6 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       };
     });
 
-    const mapData = copy.catalog.map((item) => ({
-      slug: item.slug,
-      title: item.title,
-      category: item.category,
-      categoryKey: item.categoryKey,
-      city: item.city,
-      region: item.regionLabel,
-      regionKey: item.regionKey,
-      coordinates: item.coordinates,
-      image: item.image,
-      powerKwp: item.powerKwp,
-      annualProductionKwh: item.annualProductionKwh,
-      co2Tons: item.co2Tons,
-      href: projectHref(item.slug)
-    }));
-
     const totalPowerKwp = copy.catalog.reduce((sum, item) => sum + Number(item.powerKwp || 0), 0);
     const totalProductionKwh = copy.catalog.reduce(
       (sum, item) => sum + Number(item.annualProductionKwh || 0),
@@ -618,15 +597,13 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       languageLinks: createContentPageLanguageLinks(content.locale, 'projects'),
       projectsPage: {
         ...copy,
-        videoSrc: sameOriginPath(publicEnv.VITE_PROJECTS_HERO_VIDEO, ''),
+
         contactHref: base.navLinks.contacts,
-        featuredHref: projectHref(FEATURED_PROJECT_CASE_SLUG),
         featured,
         items,
         categories,
         regions,
         mapConfig: PROJECT_CATALOG.mapConfig,
-        mapDataJson: escapeJsonForHtml(mapData),
         coverage: {
           ...copy.coverage,
           markers,
@@ -657,7 +634,7 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
               title: `${catalogItem.title} | YOURENERGY`,
               description: `${galleryCopy.metaDescription}: ${catalogItem.title}.`,
               ogTitle: `${catalogItem.title} | YOURENERGY`,
-              ogDescription: galleryCopy.intro
+              ogDescription: catalogItem.city + ' · ' + catalogItem.metrics.join(' · ')
             },
             category: catalogItem.category,
             location: catalogItem.city,
@@ -690,10 +667,17 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       languageLinks: createProjectCaseLanguageLinks(content.locale, slug),
       projectCase: {
         ...copy,
+        hasImage:
+          projectsPageCopy[content.locale].catalog.find((item) => item.image === image)?.slug ===
+          slug,
         image,
         imageWidth,
         imageHeight,
-        socialImage: `/images/${image}-${imageWidth}.jpg`,
+        socialImage:
+          projectsPageCopy[content.locale].catalog.find((item) => item.image === image)?.slug ===
+          slug
+            ? `/images/${image}-${imageWidth}.jpg`
+            : '/og.png',
         avifSrcset: srcset('avif'),
         webpSrcset: srcset('webp'),
         projectsHref: contentPagePath(content.locale, 'projects'),
@@ -745,87 +729,103 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
     }
   });
 
-  const EQUIPMENT_CATEGORY_ICONS = Object.freeze({
-    'solar-panels': 'sun',
-    'grid-inverters': 'zap',
-    inverters: 'zap',
-    microinverters: 'zap',
-    batteries: 'cycle',
-    'home-ess': 'faq-home',
-    'commercial-ess': 'chart-bars',
-    'ev-chargers': 'zap',
-    mounting: 'solar-mount',
-    monitoring: 'satellite',
-    'system-components': 'faq-settings'
-  });
-
   const labelEquipmentSpec = (key, locale) =>
     SPEC_LABELS[key]?.[locale] ??
     key.replace(/([a-z])([A-Z])/gu, '$1 $2').replace(/^./u, (letter) => letter.toUpperCase());
 
-  const createEquipmentSsrContent = (locale) => {
+  const createEquipmentContext = (content, { path, slug }) => {
+    const { locale } = content;
+    const base = createHomeContext(content, { pageKind: 'equipment' });
+    const copy = EQUIPMENT_COPY[locale];
     const catalog = createEquipmentCatalog(locale);
-    const initialProduct = catalog.products.find(({ id }) => id);
-    if (!initialProduct) throw new Error(`Equipment catalog has no products for ${locale}.`);
-
-    const categoryProducts = catalog.products.filter(
-      ({ category }) => category === initialProduct.category
-    );
-    const warrantyItems = initialProduct.highlights.filter(({ label }) => isWarrantyLabel(label));
+    const products = catalog.products.map((product) => ({
+      ...product,
+      href: toolPath(locale, 'equipment/' + product.id),
+      displayName: product.name.startsWith(product.brand + ' ')
+        ? product.name
+        : product.brand + ' ' + product.name,
+      isSelected: product.id === (slug ?? catalog.products[0].id)
+    }));
+    const product = products.find((item) => item.isSelected);
+    if (!product) throw new Error('Missing product ' + slug);
+    const categories = catalog.categories
+      .filter((category) => category.enabled)
+      .map((category) => ({
+        ...category,
+        products: products.filter((item) => item.category === category.id),
+        isSelected: category.id === product.category
+      }))
+      .filter((category) => category.products.length);
+    const category = categories.find((item) => item.isSelected);
+    const models = category.products;
+    const index = models.indexOf(product);
+    const warrantyItems = product.highlights.filter(({ label }) => isWarrantyLabel(label));
     if (
-      initialProduct.specs?.warranty &&
-      !warrantyItems.some(({ value }) => value === initialProduct.specs.warranty)
+      product.specs.warranty &&
+      !warrantyItems.some(({ value }) => value === product.specs.warranty)
     ) {
       warrantyItems.push({
-        label: EQUIPMENT_COPY[locale].product.manufacturerWarranty,
-        value: initialProduct.specs.warranty
+        label: copy.product.manufacturerWarranty,
+        value: product.specs.warranty
       });
     }
-
-    return {
-      heroBackground: catalog.hero.background,
-      categories: catalog.categories.map((category) => {
-        const products = catalog.products.filter(({ category: id }) => id === category.id);
-        return {
-          ...category,
-          icon: EQUIPMENT_CATEGORY_ICONS[category.id] ?? 'sun',
-          productCount: products.length ? formatProductCount(products.length, locale) : '',
-          isAvailable: Boolean(category.enabled && products.length),
-          isSelected: category.id === initialProduct.category
+    const route = slug ? 'equipment/' + slug : 'equipment';
+    const title = product.displayName + (product.model.startsWith('LR') ? ' ' + product.model : '');
+    const image = origin + product.displayImage;
+    const jsonLd = slug
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: title,
+          brand: { '@type': 'Brand', name: product.brand },
+          image,
+          description: product.shortDescription,
+          sku: product.id,
+          url: origin + path
+        }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          itemListElement: products.map((item, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: item.displayName,
+            url: origin + item.href
+          }))
         };
-      }),
-      categoryProducts: categoryProducts.map((product) => ({
-        ...product,
-        isSelected: product.id === initialProduct.id
-      })),
-      initialProduct: {
-        ...initialProduct,
-        brandData: initialProduct.brand.toLowerCase(),
-        benefits:
-          initialProduct.benefits?.length > 0 ? initialProduct.benefits : initialProduct.hotspots,
-        specificationEntries: Object.entries(initialProduct.specs).map(([key, value]) => ({
-          label: labelEquipmentSpec(key, locale),
-          value
-        })),
-        warrantyItems,
-        hasWarrantyItems: warrantyItems.length > 0,
-        documentCount: `${initialProduct.documents.length} PDF`
-      }
-    };
-  };
-
-  const createEquipmentContext = (content) => {
-    const path = toolPath(content.locale, 'equipment');
-    const base = createHomeContext(content, { pageKind: 'equipment' });
     return {
       ...base,
       path,
       activeNavigation: createHeaderNavigationState('equipment'),
-      alternateLinks: createToolAlternateLinks('equipment'),
-      languageLinks: createToolLanguageLinks(content.locale, 'equipment'),
-      equipmentMeta: equipmentMeta[content.locale],
-      equipmentCopy: EQUIPMENT_COPY[content.locale],
-      equipmentSsr: createEquipmentSsrContent(content.locale)
+      alternateLinks: createToolAlternateLinks(route),
+      languageLinks: createToolLanguageLinks(locale, route),
+      equipmentMeta: slug
+        ? {
+            ogTitle: title + ' · ' + product.powerRange + ' | YOURENERGY',
+            description: product.displayName + ' · ' + product.shortDescription
+          }
+        : equipmentMeta[locale],
+      shareImage: slug ? image : origin + '/og.png',
+      jsonLd: escapeJsonForHtml(jsonLd),
+      isProduct: Boolean(slug),
+      equipmentCopy: copy,
+      category,
+      categories,
+      otherModels: models.filter((item) => !item.isSelected),
+      previous: models[(index + models.length - 1) % models.length],
+      next: models[(index + 1) % models.length],
+      equipmentParam: encodeURIComponent(product.displayName),
+      product: {
+        ...product,
+        showModel: product.name !== product.model,
+        benefits: product.benefits?.length ? product.benefits : product.hotspots,
+        warrantyItems,
+        specificationEntries: Object.entries(product.specs).map(([key, value]) => ({
+          label: labelEquipmentSpec(key, locale),
+          value
+        })),
+        highlights: product.highlights.filter(({ value }) => value !== product.powerRange)
+      }
     };
   };
 
@@ -1064,6 +1064,7 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       createBlogArticleContext(content, page.article, blogArticles),
     faq: createFaqContext,
     equipment: createEquipmentContext,
+    product: createEquipmentContext,
     calculator: createQuickCalculatorContext,
     'calculator-shell': createProfessionalCalculatorContext,
     'calculator-pro': createProfessionalMigrationContext,

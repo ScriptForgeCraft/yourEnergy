@@ -19,7 +19,7 @@ export const CALCULATOR_INPUT_LIMITS = Object.freeze({
 });
 
 const withinLimits = (value, limits) => {
-  if (value === null || !limits) return false;
+  if (!Number.isFinite(value) || !limits) return false;
   if (limits.minimum !== undefined && value < limits.minimum) return false;
   if (limits.minimumExclusive !== undefined && value <= limits.minimumExclusive) return false;
   if (limits.maximum !== undefined && value > limits.maximum) return false;
@@ -29,8 +29,16 @@ const withinLimits = (value, limits) => {
 /** Returns a finite, locale-tolerant number only when it fits the named field. */
 export const getCalculatorInputNumber = (value, field) => {
   const parsed = toFiniteNumberOrNull(value);
-  return withinLimits(parsed, CALCULATOR_INPUT_LIMITS[field]) ? parsed : null;
+  return withinLimits(
+    parsed,
+    Object.hasOwn(CALCULATOR_INPUT_LIMITS, field) ? CALCULATOR_INPUT_LIMITS[field] : null
+  )
+    ? parsed
+    : null;
 };
 
 export const isCalculatorInputInRange = (value, field) =>
-  withinLimits(value, CALCULATOR_INPUT_LIMITS[field]);
+  withinLimits(
+    value,
+    Object.hasOwn(CALCULATOR_INPUT_LIMITS, field) ? CALCULATOR_INPUT_LIMITS[field] : null
+  );

@@ -6,7 +6,11 @@ import { relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 import sharp from 'sharp';
 import staticAssets from '../src/config/static-assets.json';
-import { IMAGE_FORMATS, RESPONSIVE_IMAGE_ASSETS } from '../src/config/image-assets.js';
+import {
+  IMAGE_FORMATS,
+  RESPONSIVE_IMAGE_ASSETS,
+  RESPONSIVE_IMAGE_VARIANTS
+} from '../src/config/image-assets.js';
 import { createPageRegistry } from '../src/config/routes.js';
 import { projectRoot, siteRoot } from '../scripts/build/paths.mjs';
 
@@ -31,12 +35,12 @@ const relativePath = (root, file) => relative(root, file).split(sep).join('/');
 test('canonical assets are complete, registered once and contain no binary duplicates', async () => {
   const ids = [
     ...staticAssets.map(({ id }) => id),
-    ...RESPONSIVE_IMAGE_ASSETS.map(({ name }) => name)
+    ...RESPONSIVE_IMAGE_VARIANTS.map(({ name }) => name)
   ];
   assert.equal(new Set(ids).size, ids.length, 'duplicate asset registry ID');
   const urls = [
     ...staticAssets.flatMap(({ urls }) => urls),
-    ...RESPONSIVE_IMAGE_ASSETS.flatMap(({ name, widths }) =>
+    ...RESPONSIVE_IMAGE_VARIANTS.flatMap(({ name, widths }) =>
       widths.flatMap((width) => IMAGE_FORMATS.map((ext) => `/images/${name}-${width}.${ext}`))
     ),
     '/og.png'
@@ -65,10 +69,21 @@ test('canonical assets are complete, registered once and contain no binary dupli
 });
 
 test('responsive presets never upscale and preserve explicit output dimensions', async () => {
-  for (const asset of RESPONSIVE_IMAGE_ASSETS) {
+  for (const asset of RESPONSIVE_IMAGE_VARIANTS) {
     const metadata = await sharp(
       resolve(projectRoot, `assets/images/${asset.source}.png`)
     ).metadata();
+    if (asset.crop) {
+      const { left, top, width, height } = asset.crop;
+      assert.ok(
+        left >= 0 && top >= 0 && left + width <= metadata.width && top + height <= metadata.height,
+        asset.name
+      );
+      assert.ok(
+        asset.widths.every((w) => w <= width),
+        asset.name
+      );
+    }
     assert.ok(asset.widths.length > 0);
     assert.equal(new Set(asset.widths).size, asset.widths.length);
     assert.ok(

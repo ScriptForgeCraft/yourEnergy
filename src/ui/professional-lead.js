@@ -1,3 +1,4 @@
+import { validPhone as validLeadPhone } from '../domain/phone.js';
 const cleanText = (value) => (typeof value === 'string' ? value.replace(/\s+/gu, ' ').trim() : '');
 
 const finite = (value) => {
@@ -6,7 +7,6 @@ const finite = (value) => {
   return Number.isFinite(number) ? number : null;
 };
 
-const validLeadPhone = (value) => /^[+()\d\s-]{6,32}$/u.test(value) && /\d/u.test(value);
 const validLeadEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value);
 
 const wholeProfile = (values) =>

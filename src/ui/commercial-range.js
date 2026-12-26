@@ -1,4 +1,4 @@
-const number = (value) => (Number.isFinite(Number(value)) ? Number(value) : null);
+const number = (value) => (Number.isFinite(value) ? Number(value) : null);
 
 /**
  * Consumer-facing presentation intentionally exposes a single preliminary
@@ -9,7 +9,7 @@ export const formatConsumerCommercialRange = (estimate, locale) => {
   if (estimate?.available !== true) return null;
   const lower = number(estimate?.rangeAmd?.p25);
   const upper = number(estimate?.rangeAmd?.p75);
-  if (lower === null || upper === null) return null;
+  if (lower === null || upper === null || lower <= 0 || upper < lower) return null;
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
   return `${format.format(lower)} ֏ – ${format.format(upper)} ֏`;
 };
