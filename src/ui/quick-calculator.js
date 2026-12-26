@@ -361,12 +361,21 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
   let leadTrigger = null;
   let leadComplete = false;
 
-  const saved = session.read();
+  const stored = session.read();
+  const editedConsumption = Boolean(
+    bill.value ||
+    usage.value ||
+    root.querySelector('input[name="quick-consumption-mode"][value="usage"]:checked')
+  );
+  const editedRegion = Boolean(region.value && region.value !== stored.regionId);
+  // An early edit takes priority over a previous visit. A region-only edit
+  // retains the consumption profile, just like the live change handler.
+  const saved = editedConsumption ? { regionId: stored.regionId } : stored;
   const formatRateNumber = (value) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(Number(value));
   const formatWholeNumber = (value) =>
     new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Number(value));
-  if (saved.regionId) region.value = saved.regionId;
+  if (!region.value && saved.regionId) region.value = saved.regionId;
   let restoredFinancialRate = saved.financialRate ?? createStandardFinancialRate();
   const savedMode = saved.consumption?.mode;
   // Quick can display an average, but cannot reconstruct twelve readings or
@@ -1132,7 +1141,10 @@ export const initQuickCalculator = ({ config = {} } = {}) => {
     billKwhToggle.textContent = billKwhPanel?.hidden ? copy.billKwhAction : copy.billKwhRemove;
   }
   const savedQuickAnalysis = saved.quickAnalysis;
-  if (savedQuickAnalysis?.scope === 'regional-preliminary') render(savedQuickAnalysis);
+  if (editedConsumption || editedRegion) {
+    persistSharedInputs({ regionOnly: !editedConsumption });
+    clearAnalysis();
+  } else if (savedQuickAnalysis?.scope === 'regional-preliminary') render(savedQuickAnalysis);
   else {
     setResultState('idle');
     setResultPanelVisibility(false);

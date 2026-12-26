@@ -514,6 +514,44 @@ async function exercise(page, config) {
   process.stdout.write(`${engine} ${id} ${width} passed\n`);
 }
 
+async function checkEarlyInput(browser) {
+  const page = await browser.newPage({ serviceWorkers: 'block' });
+  page.setDefaultTimeout(6000);
+  let resume;
+  try {
+    let ready;
+    await page.route('**/*', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin || url.pathname.startsWith('/api/')) return route.abort();
+      if (/\/assets\/quick-calculator-[^/]+\.js$/u.test(url.pathname)) await ready;
+      return route.continue();
+    });
+    for (const bill of ['25000', '31000']) {
+      ready = new Promise((resolve) => {
+        resume = resolve;
+      });
+      const pending = page.waitForRequest((request) =>
+        request.url().includes('/assets/quick-calculator-')
+      );
+      await page.goto(origin + '/ru/calculator/', { waitUntil: 'domcontentloaded' });
+      await pending;
+      await page.selectOption('[data-quick-region]', 'yerevan');
+      const field = page.locator('[data-quick-bill]');
+      await field.fill(bill);
+      resume();
+      await page.locator('[data-quick-submit]:enabled').waitFor();
+      assert.equal(await field.inputValue(), bill);
+      assert.equal(await page.inputValue('[data-quick-region]'), 'yerevan');
+      assert.ok(await field.evaluate((el) => el === document.activeElement));
+      await page.selectOption('[data-quick-region]', 'armavir');
+    }
+    process.stdout.write(engine + ' early input and saved session passed\n');
+  } finally {
+    resume?.();
+    await page.close();
+  }
+}
+
 const browser = await playwright[engine].launch(
   process.env.BROWSER_EXECUTABLE
     ? { executablePath: process.env.BROWSER_EXECUTABLE }
@@ -523,6 +561,7 @@ const browser = await playwright[engine].launch(
 );
 let failures = 0;
 try {
+  await checkEarlyInput(browser);
   for (const config of cases) {
     const page = await browser.newPage({
       serviceWorkers: 'block',

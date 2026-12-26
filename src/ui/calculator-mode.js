@@ -90,11 +90,13 @@ export const initCalculatorMode = async ({ config = {} } = {}) => {
     });
   };
 
-  const initializeQuick = async (render, epoch, { replace = false } = {}) => {
+  const initializeQuick = async (render, epoch) => {
     if (!isCurrentRender(epoch)) return;
     const { initQuickCalculator } = await import('./quick-calculator.js');
     if (!isCurrentRender(epoch)) return;
-    if (replace) stage.innerHTML = quickMarkup;
+    // The initial form is interactive before the lazy module arrives.
+    // Rebuilding it here would discard typed values, autofill and focus.
+    if (epoch > 1) stage.innerHTML = quickMarkup;
     currentInstance = initQuickCalculator({ config });
     bindModeControls(render);
   };
@@ -137,7 +139,7 @@ export const initCalculatorMode = async ({ config = {} } = {}) => {
     try {
       if (mode !== 'professional') {
         releaseStageSpace();
-        await initializeQuick(render, epoch, { replace: true });
+        await initializeQuick(render, epoch);
         return;
       }
       // Detach the retired Quick controls while the Professional markup is
