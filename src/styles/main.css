@@ -20,7 +20,7 @@
   --shadow-md: 0 24px 70px rgb(3 21 37 / 18%);
   /* One shared readable line length for every content area. Full-bleed media
      remains on the section itself; only its actual content is constrained. */
-  --container: 1480px;
+  --container: 1760px;
   --section-space: clamp(40px, 5vw, 84px);
   --page-title: clamp(2rem, 4vw, 4rem);
   --gutter: clamp(32px, 8vw, 160px);
@@ -228,7 +228,8 @@ select:not([multiple]) {
 .floating-contact-actions {
   position: fixed;
   z-index: 60;
-  right: max(18px, env(safe-area-inset-right));
+  /* Leave room for the 52px contact buttons inside the 4vw page margin. */
+  right: max(clamp(8px, 4vw - 60px, 18px), env(safe-area-inset-right));
   bottom: max(24px, env(safe-area-inset-bottom));
   display: grid;
   gap: 12px;
