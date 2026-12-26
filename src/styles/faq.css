@@ -65,15 +65,6 @@
   z-index: 1;
 }
 
-.faq-page-hero__eyebrow {
-  margin: 0 0 17px;
-  color: var(--color-yellow);
-  font-size: 0.78rem;
-  font-weight: 850;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
 .faq-page-hero h1 {
   max-width: 12ch;
   color: #fff;

@@ -83,7 +83,6 @@ export default {
         'The calculator requires JavaScript. For a manual consultation, call an engineer:'
     },
     potential: {
-      eyebrow: 'Step 2 · Site potential',
       title: 'Solar-resource reference',
       loading: 'Getting solar-resource data for the confirmed point…',
       annualYieldLabel: 'Solar-resource reference yield',
@@ -412,7 +411,6 @@ export default {
     months: months.map(({ short, name }) => ({ short, name }))
   },
   hero: {
-    eyebrow: 'Manage your solar energy your way.',
     titleLead: 'Solar power',
     titleMiddle: 'systems',
     titleAccent: 'in Armenia',
@@ -487,7 +485,6 @@ export default {
     imageAlt: 'Illustrative aerial roof image before a property is confirmed'
   },
   passport: {
-    eyebrow: 'What you receive after calculation',
     title: 'Example Solar Passport',
     badge: 'example',
     copy: 'This is what a preliminary report looks like after a successful calculation: roof map, system parameters, generation and financial values when a tariff is supplied.',
@@ -794,7 +791,6 @@ export default {
     ]
   },
   process: {
-    eyebrow: 'Customer journey',
     title: 'How it works',
     note: 'A preliminary result requires confirmed inputs; engineering design and commercial terms follow an inspection.',
     steps: [
@@ -812,7 +808,6 @@ export default {
       'Financial values are not shown before analysis. The model excludes tariff growth, degradation, maintenance, financing, discounting, taxes and export rules.'
   },
   engineering: {
-    eyebrow: 'Engineer review',
     title: 'We estimate online first. Then we verify on site.',
     copy: 'A final offer is made only after an on-site inspection and engineering review of the property.',
     items: [
@@ -825,7 +820,6 @@ export default {
     imageNote: 'The person shown is illustrative and is not identified as a YOURENERGY employee.'
   },
   companyRecord: {
-    eyebrow: 'Legal information',
     title: 'A verifiable legal entity',
     copy: 'Before entering into a contract, you can independently verify the state-registration details of the legal entity you are working with.',
     facts: [
@@ -900,7 +894,6 @@ export default {
     ]
   },
   faq: {
-    eyebrow: 'FAQ',
     title: 'Frequently asked questions',
     homeTitle: 'Everything you need to know before installing a solar system',
     homeTitleLead: 'Everything you need to know',

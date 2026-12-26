@@ -37,9 +37,11 @@
           <a class='project-case__back' href='{{projectCase.projectsHref}}'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-left'></use></svg>{{projectCase.back}}</a>
           <div class='project-case-hero__grid'>
             <div class='project-case-hero__copy'>
-              <p class='project-case__category'>{{projectCase.category}}</p>
-              <p class='projects-location'><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#map-pin'></use></svg>{{projectCase.location}}</p>
               <h1 id='project-case-title'>{{projectCase.title}}</h1>
+              <p class='projects-location'>
+                <svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#map-pin'></use></svg>
+                <span>{{projectCase.location}} · {{projectCase.category}}</span>
+              </p>
               <dl class='case-facts'>{{#each projectCase.metrics}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}</dl>
               <a class='projects-primary-button' href='{{projectCase.calculatorHref}}'><span>{{projectCase.calculatorAction}}</span><svg class='inline-icon' aria-hidden='true'><use href='/icons.svg#arrow-right'></use></svg></a>
             </div>

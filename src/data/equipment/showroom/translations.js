@@ -1,7 +1,6 @@
 export const EQUIPMENT_COPY = Object.freeze({
   ru: {
     page: {
-      eyebrow: 'Оборудование',
       title: 'Солнечное оборудование',
       subtitle: 'Проверенные решения от производителей солнечного оборудования для дома и бизнеса.'
     },
@@ -36,7 +35,6 @@ export const EQUIPMENT_COPY = Object.freeze({
   },
   hy: {
     page: {
-      eyebrow: 'Սարքավորումներ',
       title: 'Արևային սարքավորումներ',
       subtitle: 'Արևային սարքավորումների արտադրողների փորձված լուծումներ՝ տան և բիզնեսի համար։'
     },
@@ -71,7 +69,6 @@ export const EQUIPMENT_COPY = Object.freeze({
   },
   en: {
     page: {
-      eyebrow: 'Equipment',
       title: 'Solar equipment',
       subtitle: 'Proven solutions from solar equipment manufacturers for homes and businesses.'
     },

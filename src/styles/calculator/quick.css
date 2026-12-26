@@ -429,17 +429,13 @@
   min-width: 0;
 }
 
-.quick-result .result-kicker {
-  margin-bottom: 0.35rem;
-}
-
 .quick-result h2 {
   margin: 0;
   font-size: clamp(1.35rem, 2vw, 1.85rem);
   letter-spacing: -0.04em;
 }
 
-.quick-result__heading p:not(.result-kicker) {
+.quick-result__heading p {
   margin: 0.45rem 0 0;
   color: var(--color-secondary);
   font-size: 0.9rem;

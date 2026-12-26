@@ -23,7 +23,6 @@ const baseContactPageCopy = Object.freeze({
       ogTitle: 'Կապվեք YOURENERGY-ի հետ',
       ogDescription: 'Պատասխանենք հարցերին, կհաշվարկենք նախագիծը և կօգնենք սկսել։'
     },
-    eyebrow: 'Կապ',
     title: 'Կապվեք\n<span>մեզ հետ</span>',
     intro:
       'Մենք միշտ կապի մեջ ենք՝ պատասխանելու հարցերին, հաշվարկելու նախագիծը և օգնելու կատարել առաջին քայլը դեպի մաքուր էներգիա։',
@@ -56,7 +55,6 @@ const baseContactPageCopy = Object.freeze({
         meeting: true
       }
     ],
-    officesEyebrow: 'Մեր գրասենյակները',
     officesTitle: 'Մեր գրասենյակները',
     officesIntro: 'Եկեք հյուր։ Հաճույքով կհանդիպենք ու անձամբ կքննարկենք Ձեր նախագիծը։',
     route: 'Կառուցել երթուղի',
@@ -77,7 +75,6 @@ const baseContactPageCopy = Object.freeze({
         [40.235773, 44.490821]
       )
     ],
-    formEyebrow: 'Հարցեր մնացի՞ն',
     formTitle: 'Գրեք մեզ',
     formIntro: 'Լրացրեք ձևը, և մենք շուտով կկապվենք Ձեզ հետ։',
     name: 'Ձեր անունը',
@@ -167,7 +164,6 @@ const baseContactPageCopy = Object.freeze({
       ogTitle: 'Свяжитесь с YOURENERGY',
       ogDescription: 'Ответим на вопросы, рассчитаем проект и поможем начать путь к чистой энергии.'
     },
-    eyebrow: 'Контакты',
     title: 'Свяжитесь\n<span>с нами</span>',
     intro:
       'Мы всегда на связи, чтобы ответить на ваши вопросы, рассчитать проект и помочь сделать первый шаг к чистой энергии.',
@@ -195,7 +191,6 @@ const baseContactPageCopy = Object.freeze({
         meeting: true
       }
     ],
-    officesEyebrow: 'Наши офисы',
     officesTitle: 'Наши офисы',
     officesIntro: 'Приходите к нам в гости. Мы будем рады встретиться и обсудить ваш проект лично.',
     route: 'Построить маршрут',
@@ -216,7 +211,6 @@ const baseContactPageCopy = Object.freeze({
         [40.235773, 44.490821]
       )
     ],
-    formEyebrow: 'Остались вопросы?',
     formTitle: 'Напишите нам',
     formIntro: 'Заполните форму, и мы свяжемся с вами в ближайшее время.',
     name: 'Ваше имя',
@@ -298,7 +292,6 @@ const baseContactPageCopy = Object.freeze({
       ogTitle: 'Contact YOURENERGY',
       ogDescription: 'We will answer your questions, estimate a project and help you start.'
     },
-    eyebrow: 'Contact',
     title: 'Get in touch\n<span>with us</span>',
     intro:
       'We are here to answer your questions, estimate your project and help you take the first step toward clean energy.',
@@ -326,7 +319,6 @@ const baseContactPageCopy = Object.freeze({
         meeting: true
       }
     ],
-    officesEyebrow: 'Our offices',
     officesTitle: 'Our offices',
     officesIntro: 'Come and visit us. We will be happy to meet and discuss your project in person.',
     route: 'Get directions',
@@ -347,7 +339,6 @@ const baseContactPageCopy = Object.freeze({
         [40.235773, 44.490821]
       )
     ],
-    formEyebrow: 'Have questions?',
     formTitle: 'Write to us',
     formIntro: 'Fill in the form and we will get in touch shortly.',
     name: 'Your name',
@@ -422,7 +413,6 @@ const baseContactPageCopy = Object.freeze({
 
 const CONTACT_VISUAL_COPY = Object.freeze({
   hy: {
-    heroEyebrow: 'Կապ',
     heroTitle: 'Կապ <span>YOUR ENERGY-ի հետ</span>',
     heroIntro:
       'Պատասխանենք արևային համակարգի, հաշվարկի, սարքավորումների և տեղադրման մասին Ձեր հարցերին։',
@@ -469,7 +459,6 @@ const CONTACT_VISUAL_COPY = Object.freeze({
     calculatorAction: 'Անցնել հաշվիչին'
   },
   ru: {
-    heroEyebrow: 'Контакты',
     heroTitle: 'Связаться с<br><span>YOUR ENERGY</span>',
     heroIntro: 'Ответим на вопросы по солнечной системе, расчёту, оборудованию и установке.',
     contactCardTitle: 'Чем мы можем помочь',
@@ -515,7 +504,6 @@ const CONTACT_VISUAL_COPY = Object.freeze({
     calculatorAction: 'Перейти к калькулятору'
   },
   en: {
-    heroEyebrow: 'Contacts',
     heroTitle: 'Contact <span>YOUR ENERGY</span>',
     heroIntro:
       'We’ll answer your questions about solar systems, estimates, equipment and installation.',

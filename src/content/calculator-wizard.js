@@ -1,6 +1,5 @@
 const copy = {
   hy: {
-    eyebrow: 'Անվճար նախնական հաշվարկ',
     title: 'Պարզ հաշվարկ Ձեր տան արևային համակարգի համար',
     intro:
       'Ընտրեք տունը, նշեք սպառումն ու հասանելի տանիքը։ Մնացած տեխնիկական տվյալները հասանելի են ըստ անհրաժեշտության։',
@@ -302,10 +301,9 @@ const copy = {
         'Հաշվետվությունը նախնական է և չի փոխարինում տեղազննությանը, ինժեներական նախագծին կամ առևտրային առաջարկին։'
     },
     lead: {
-      eyebrow: 'Անհատական առաջարկ',
       open: 'Քննարկել հաշվարկը ինժեների հետ',
       title: 'Ուղարկել հաշվարկը ինժեներին',
-      copy: 'Լրացրեք անունն ու հեռախոսահամարը․ հաշվարկի տվյալները, օբյեկտի տվյալները, սպառումը և տանիքի պարամետրերը կցված են լռելյայն՝ ընթեռնելի կառուցվածքով, իսկ անհրաժեշտության դեպքում կարող եք հանել ընտրությունը։',
+      copy: 'Նշեք Ձեր անունն ու հեռախոսահամարը։ Հայտին կցվում է հաշվարկը՝ օբյեկտի, սպառման և տանիքի տվյալներով։ Այն չուղարկելու համար հանեք նշումը։',
       privacyBefore: 'Ձեր տվյալներն օգտագործվում են YOURENERGY-ի կողմից՝ հայտը մշակելու համար՝ ',
       privacyLink: 'Գաղտնիության քաղաքականության համաձայն',
       privacyAfter: '։',
@@ -406,7 +404,6 @@ const copy = {
     }
   },
   ru: {
-    eyebrow: 'Бесплатный предварительный расчёт',
     title: 'Простой расчёт солнечной системы для вашего дома',
     intro:
       'Выберите дом, укажите потребление и доступную крышу. Технические параметры откроются только при необходимости.',
@@ -708,10 +705,9 @@ const copy = {
         'Отчёт предварительный и не заменяет выезд инженера, инженерный проект или коммерческое предложение.'
     },
     lead: {
-      eyebrow: 'Персональное предложение',
       open: 'Обсудить расчёт с инженером',
       title: 'Отправить расчёт инженеру',
-      copy: 'Укажите имя и телефон — данные расчёта, объекта, потребления и крыши прикрепляются к заявке по умолчанию в понятном структурированном виде; при необходимости снимите галочку.',
+      copy: 'Укажите имя и телефон. К заявке приложим расчёт с данными об объекте, расходе энергии и крыше. Чтобы отправить только заявку, снимите галочку.',
       privacyBefore: 'Ваши данные используются YOURENERGY для обработки заявки в соответствии с ',
       privacyLink: 'Политикой конфиденциальности',
       privacyAfter: '.',
@@ -815,7 +811,6 @@ const copy = {
     }
   },
   en: {
-    eyebrow: 'Free preliminary estimate',
     title: 'A simple solar estimate for your home',
     intro:
       'Choose the home, enter consumption and outline the usable roof. Technical inputs appear only when you need them.',
@@ -1115,10 +1110,9 @@ const copy = {
         'This report is preliminary and does not replace a site survey, engineering design or commercial offer.'
     },
     lead: {
-      eyebrow: 'Personal proposal',
       open: 'Discuss this estimate with an engineer',
       title: 'Send this estimate to an engineer',
-      copy: 'Enter your name and phone number. The calculation, property, consumption and roof details are attached by default in a clear structured format; clear the checkbox if you prefer not to send them.',
+      copy: 'Enter your name and phone number. Your estimate includes property, energy use and roof details. Uncheck the box to send your request without the estimate.',
       privacyBefore: 'YOURENERGY uses your data to process this request in accordance with the ',
       privacyLink: 'Privacy Policy',
       privacyAfter: '.',

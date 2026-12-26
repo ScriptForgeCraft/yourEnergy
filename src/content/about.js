@@ -1,8 +1,31 @@
-const partnerLogos = Object.freeze({
-  longi: '/about/partners/longi.png',
-  solax: '/about/partners/solax.webp',
-  acba: '/about/partners/acba-leasing.webp',
-  armenian: '/about/partners/armenian-leasing.webp'
+const equipmentPartners = [
+  { id: 'longi', name: 'LONGi', logo: '/about/partners/longi.png', width: 720, height: 270 },
+  { id: 'solax', name: 'SolaX Power', logo: '/about/partners/solax.png', width: 648, height: 176 }
+];
+
+const leasingPartners = [
+  {
+    id: 'acba',
+    name: 'ACBA Leasing',
+    logo: '/about/partners/acba-leasing.png',
+    width: 210,
+    height: 62
+  },
+  {
+    id: 'armenian',
+    name: 'Armenian Leasing Company',
+    logo: '/about/partners/armenian-leasing.svg',
+    width: 127,
+    height: 50
+  }
+];
+
+const partners = (title, equipment, leasing) => ({
+  title,
+  groups: [
+    { companies: equipmentPartners, caption: equipment },
+    { companies: leasingPartners, caption: leasing }
+  ]
 });
 
 const gallery = {
@@ -82,7 +105,6 @@ const gallery = {
 
 const company = {
   ru: {
-    eyebrow: 'ОФИЦИАЛЬНЫЕ ДАННЫЕ',
     title: 'Данные компании',
     copy: 'Юридические данные для проверки компании и оформления договора.',
     recordLabel: 'Данные государственной регистрации',
@@ -98,7 +120,6 @@ const company = {
     verification: 'Контрольный номер: RBE4-88FA-4C78-8ECF.'
   },
   hy: {
-    eyebrow: 'ՊԱՇՏՈՆԱԿԱՆ ՏՎՅԱԼՆԵՐ',
     title: 'Ընկերության տվյալներ',
     copy: 'Ընկերության գրանցման տվյալները՝ ստուգման և պայմանագիր կնքելու համար։',
     recordLabel: 'Պետական գրանցման տվյալներ',
@@ -114,7 +135,6 @@ const company = {
     verification: 'Վերահսկիչ համար՝ RBE4-88FA-4C78-8ECF։'
   },
   en: {
-    eyebrow: 'OFFICIAL INFORMATION',
     title: 'Company details',
     copy: 'Use these details to check our registration or prepare a contract.',
     recordLabel: 'State registration details',
@@ -155,31 +175,11 @@ const aboutPageCopy = {
       ...gallery.ru
     },
     company: company.ru,
-    partners: {
-      title: 'Наши партнёры',
-      items: [
-        {
-          name: 'LONGi',
-          detail: 'Высокоэффективные солнечные модули',
-          logo: partnerLogos.longi
-        },
-        {
-          name: 'SolaX Power',
-          detail: 'Инверторы и системы накопления энергии',
-          logo: partnerLogos.solax
-        },
-        {
-          name: 'ACBA Leasing',
-          detail: 'Лизинговое финансирование солнечных проектов',
-          logo: partnerLogos.acba
-        },
-        {
-          name: 'Armenian Leasing',
-          detail: 'Лизинговое финансирование солнечных проектов',
-          logo: partnerLogos.armenian
-        }
-      ]
-    },
+    partners: partners(
+      'Наши партнёры',
+      'Панели, инверторы и накопители энергии',
+      'Лизинг солнечных станций'
+    ),
     principles: {
       title: 'Как мы работаем',
       copy: 'Начинаем со счетов за электричество и осмотра объекта. Так мы узнаём, сколько энергии вам нужно и сколько панелей можно разместить.',
@@ -233,31 +233,11 @@ const aboutPageCopy = {
       ...gallery.hy
     },
     company: company.hy,
-    partners: {
-      title: 'Մեր գործընկերները',
-      items: [
-        {
-          name: 'LONGi',
-          detail: 'Բարձր արդյունավետության արևային մոդուլներ',
-          logo: partnerLogos.longi
-        },
-        {
-          name: 'SolaX Power',
-          detail: 'Ինվերտորներ և էներգիայի կուտակման համակարգեր',
-          logo: partnerLogos.solax
-        },
-        {
-          name: 'ACBA Leasing',
-          detail: 'Արևային նախագծերի լիզինգային ֆինանսավորում',
-          logo: partnerLogos.acba
-        },
-        {
-          name: 'Armenian Leasing',
-          detail: 'Արևային նախագծերի լիզինգային ֆինանսավորում',
-          logo: partnerLogos.armenian
-        }
-      ]
-    },
+    partners: partners(
+      'Մեր գործընկերները',
+      'Արևային վահանակներ, ինվերտորներ և էներգիայի կուտակիչներ',
+      'Արևային կայանների լիզինգ'
+    ),
     principles: {
       title: 'Ինչպես ենք աշխատում',
       copy: 'Սկսում ենք էլեկտրաէներգիայի հաշիվներից և տեղանքի զննումից։ Պարզում ենք, թե որքան էներգիա է ձեզ անհրաժեշտ և քանի վահանակ կարող ենք տեղադրել։',
@@ -311,31 +291,11 @@ const aboutPageCopy = {
       ...gallery.en
     },
     company: company.en,
-    partners: {
-      title: 'Our partners',
-      items: [
-        {
-          name: 'LONGi',
-          detail: 'High-efficiency solar modules',
-          logo: partnerLogos.longi
-        },
-        {
-          name: 'SolaX Power',
-          detail: 'Inverters and energy storage systems',
-          logo: partnerLogos.solax
-        },
-        {
-          name: 'ACBA Leasing',
-          detail: 'Leasing solutions for solar projects',
-          logo: partnerLogos.acba
-        },
-        {
-          name: 'Armenian Leasing',
-          detail: 'Leasing solutions for solar projects',
-          logo: partnerLogos.armenian
-        }
-      ]
-    },
+    partners: partners(
+      'Our partners',
+      'Solar panels, inverters and battery storage',
+      'Leasing for solar installations'
+    ),
     principles: {
       title: 'How we work',
       copy: 'We start with your electricity bills and a visit to the site. That tells us how much energy you use and how many panels will fit.',

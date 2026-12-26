@@ -17,6 +17,41 @@ test('each locale has an error document with indexing excluded and no missing na
   }
 });
 
+test('localized pages and dialogs omit decorative labels and preserve the error code', async () => {
+  for (const page of await createPageRegistry()) {
+    const html = await readFile(resolve(siteRoot, page.file), 'utf8');
+    assert.doesNotMatch(html, /eyebrow|result-kicker|project-case__category/iu, page.path);
+    if (page.kind === 'not-found') assert.match(html, /<h1>404 · [^<]+<\/h1>/u, page.path);
+    if (page.kind === 'project-case') {
+      assert.match(
+        html,
+        /<h1 id='project-case-title'>[^<]+<\/h1>\s*<p class='projects-location'>/u,
+        page.path
+      );
+    }
+  }
+});
+
+test('all About pages have four named partner logos and one caption per group', async () => {
+  const pages = await createPageRegistry();
+  for (const page of pages.filter(({ kind }) => kind === 'about')) {
+    const html = await readFile(resolve(siteRoot, page.file), 'utf8');
+    const section = html.match(
+      /<section [^>]*aria-labelledby='about-partners-title'[^>]*>([\s\S]*?)<\/section>/u
+    )?.[1];
+    assert.ok(section, page.path);
+    const names = [...section.matchAll(/<img [^>]*alt='([^']+)'/gu)].map((match) => match[1]);
+    assert.deepEqual(
+      names,
+      ['LONGi', 'SolaX Power', 'ACBA Leasing', 'Armenian Leasing Company'],
+      page.path
+    );
+    const captions = [...section.matchAll(/<p>([^<]+)<\/p>/gu)].map((match) => match[1]);
+    assert.equal(captions.length, 2, page.path);
+    assert.notEqual(captions[0], captions[1], page.path);
+  }
+});
+
 test('about hero signals preserve a text boundary between title and description', async () => {
   const template = await readFile(new URL('../src/templates/about.hbs', import.meta.url), 'utf8');
   assert.match(template, /<strong>\{\{title\}\}<\/strong>&#32;<small>\{\{copy\}\}<\/small>/u);

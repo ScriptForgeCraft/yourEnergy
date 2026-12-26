@@ -116,7 +116,6 @@ const pageCopy = Object.freeze({
       ]
     },
     cta: {
-      eyebrow: 'YOUR PROJECT COULD BE NEXT',
       title: 'Ваш проект может быть следующим.',
       copy: 'Узнайте, сколько энергии может производить ваш объект.',
       primary: 'Рассчитать мой проект',
@@ -170,7 +169,6 @@ const pageCopy = Object.freeze({
       ]
     },
     cta: {
-      eyebrow: 'YOUR PROJECT COULD BE NEXT',
       title: 'Ձեր նախագիծը կարող է լինել հաջորդը։',
       copy: 'Տեսեք, թե որքան էներգիա կարող է արտադրել Ձեր օբյեկտը։',
       primary: 'Հաշվել իմ նախագիծը',
@@ -224,7 +222,6 @@ const pageCopy = Object.freeze({
       ]
     },
     cta: {
-      eyebrow: 'YOUR PROJECT COULD BE NEXT',
       title: 'Your project could be next.',
       copy: 'See how much energy your property could produce.',
       primary: 'Estimate my project',
@@ -250,7 +247,6 @@ export const FEATURED_PROJECT_CASE_SLUG = projectCatalog.featuredSlug;
 
 export const galleryProjectCaseCopy = Object.freeze({
   ru: {
-    eyebrow: 'РЕАЛИЗОВАННЫЙ ПРОЕКТ',
     metaDescription: 'Карточка проекта YOURENERGY',
     disclosureTitle: 'О данных проекта',
     disclosure:
@@ -259,7 +255,6 @@ export const galleryProjectCaseCopy = Object.freeze({
     calculatorAction: 'Рассчитать свой проект'
   },
   hy: {
-    eyebrow: 'ԻՐԱԿԱՆԱՑՎԱԾ ՆԱԽԱԳԻԾ',
     metaDescription: 'YOURENERGY նախագծի քարտ',
     disclosureTitle: 'Նախագծի տվյալների մասին',
     disclosure:
@@ -268,7 +263,6 @@ export const galleryProjectCaseCopy = Object.freeze({
     calculatorAction: 'Հաշվարկել իմ նախագիծը'
   },
   en: {
-    eyebrow: 'COMPLETED PROJECT',
     metaDescription: 'YOURENERGY project record',
     disclosureTitle: 'About the project data',
     disclosure:

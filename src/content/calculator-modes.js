@@ -63,7 +63,6 @@ const common = {
     },
     quick: {
       energyUnit: 'կՎտժ',
-      eyebrow: 'Արագ նախնական գնահատում',
       title: 'Պարզեք՝ ինչ արևային համակարգ կարող է համապատասխանել Ձեր տանը',
       heroTitle: 'Արևային հաշվիչ',
       heroCopy: 'Ընտրեք մարզը կամ Երևանը և նշեք էլեկտրաէներգիայի ամսական վճարը կամ սպառումը։',
@@ -146,7 +145,6 @@ const common = {
       contact: 'Ստանալ առաջարկ',
       phone: 'Զանգել ինժեներին',
       lead: {
-        eyebrow: 'Ձեր նախնական արդյունքը',
         title: 'Ստացեք առաջարկ',
         copy: 'Թողեք կոնտակտը․ այս նախնական հաշվարկի ամփոփումը կցված է լռելյայն, իսկ անհրաժեշտության դեպքում կարող եք հանել ընտրությունը։',
         privacyBefore: 'Ձեր տվյալներն օգտագործվում են YOURENERGY-ի կողմից՝ հայտը մշակելու համար՝ ',
@@ -192,7 +190,6 @@ const common = {
       noJs: 'JavaScript-ի բացակայության դեպքում զանգահարեք ինժեներին՝ նախնական խորհրդատվության համար։'
     },
     refine: {
-      eyebrow: 'Տանիքի ճշգրտում',
       title: 'Ճշգրտեք գնահատումը Ձեր տան կետով և տանիքով',
       intro: 'Ընտրեք Ձեր տունը, ապա կամ ուրվագծեք մատչելի տանիքը, կամ մուտքագրեք չափված մակերեսը։',
       openMap: 'Ընտրել տունը քարտեզի վրա',
@@ -226,7 +223,6 @@ const common = {
         'Ճշգրտված հաշվարկն այժմ անհասանելի է։ Մուտքագրված տվյալները պահպանվում են այս աշխատաշրջանում։'
     },
     pro: {
-      eyebrow: 'Մասնագիտական ռեժիմ',
       title: 'Արևային մասնագիտական հաշվիչ',
       intro:
         'Նշեք հասցեն, էլեկտրաէներգիայի սպառումը և տանիքի տվյալները։ Մենք կհաշվարկենք արտադրանքը, արժեքը և հետգնման ժամկետը։',
@@ -265,7 +261,6 @@ const common = {
         monthlyProduction: 'Ամսական արևային արտադրություն',
         monthlyComparison: 'Ամսական սպառում՝ արևային արտադրության համեմատ',
         impactTitle: 'Ձեր բնապահպանական ազդեցությունը',
-        overviewEyebrow: 'Առաջարկվող արևային համակարգ',
         overviewTitle: 'Ձեր տան արևային կայանը՝',
         overviewCopy: 'Հաշվարկը հիմնված է Ձեր տեղադրության, տանիքի և սպառման տվյալների վրա։',
         editData: 'Փոխել տվյալները',
@@ -391,7 +386,6 @@ const common = {
     },
     quick: {
       energyUnit: 'кВт·ч',
-      eyebrow: 'Быстрая предварительная оценка',
       title: 'Узнайте, какая солнечная система может подойти вашему дому',
       heroTitle: 'Солнечный калькулятор',
       heroCopy: 'Выберите регион и введите сумму счёта или расход электричества за месяц.',
@@ -474,7 +468,6 @@ const common = {
       contact: 'Получить предложение',
       phone: 'Позвонить инженеру',
       lead: {
-        eyebrow: 'Ваш предварительный результат',
         title: 'Получить предложение',
         copy: 'Оставьте контакт — краткое резюме этого предварительного расчёта прикрепляется по умолчанию; при необходимости снимите галочку.',
         privacyBefore: 'Ваши данные используются YOURENERGY для обработки заявки в соответствии с ',
@@ -521,7 +514,6 @@ const common = {
       noJs: 'Если JavaScript отключён, позвоните инженеру для предварительной консультации.'
     },
     refine: {
-      eyebrow: 'Уточнение крыши',
       title: 'Уточните оценку по точке дома и крыше',
       intro:
         'Выберите дом, затем обведите доступную крышу или введите известную измеренную площадь.',
@@ -556,7 +548,6 @@ const common = {
       unavailable: 'Уточнённый расчёт сейчас недоступен. Введённые данные сохранены в этой сессии.'
     },
     pro: {
-      eyebrow: 'Профессиональный режим',
       title: 'Профессиональный солнечный калькулятор',
       intro:
         'Укажите адрес, расход электричества и параметры крыши. Мы рассчитаем выработку, стоимость и срок окупаемости.',
@@ -594,7 +585,6 @@ const common = {
         monthlyProduction: 'Солнечная выработка по месяцам',
         monthlyComparison: 'Помесячное потребление и солнечная выработка',
         impactTitle: 'Ваш вклад в окружающую среду',
-        overviewEyebrow: 'Рекомендуемая солнечная система',
         overviewTitle: 'Станция для дома',
         overviewCopy: 'Расчёт основан на данных о местоположении, крыше и потреблении.',
         editData: 'Изменить данные',
@@ -719,7 +709,6 @@ const common = {
     },
     quick: {
       energyUnit: 'kWh',
-      eyebrow: 'Quick preliminary estimate',
       title: 'See what solar system may suit your home',
       heroTitle: 'Solar Calculator',
       heroCopy: 'Select your region and enter your monthly electricity bill or usage.',
@@ -802,7 +791,6 @@ const common = {
       contact: 'Get a proposal',
       phone: 'Call an engineer',
       lead: {
-        eyebrow: 'Your preliminary estimate',
         title: 'Get a proposal',
         copy: 'Leave your contact details — a short summary of this preliminary calculation is attached by default; clear the checkbox if you prefer not to send it.',
         privacyBefore: 'YOURENERGY uses your data to process this request in accordance with the ',
@@ -840,7 +828,6 @@ const common = {
       noJs: 'With JavaScript disabled, call an engineer for a preliminary consultation.'
     },
     refine: {
-      eyebrow: 'Roof refinement',
       title: 'Refine the estimate with your home point and roof',
       intro: 'Select your home, then outline the usable roof or enter a known measured area.',
       openMap: 'Choose home on map',
@@ -874,7 +861,6 @@ const common = {
         'The refined calculation is unavailable right now. Your entered data remains available in this browser session.'
     },
     pro: {
-      eyebrow: 'Professional mode',
       title: 'Professional Solar Calculator',
       intro:
         'Enter your address, energy use and roof details to estimate solar production, cost and payback.',
@@ -914,7 +900,6 @@ const common = {
         monthlyProduction: 'Monthly solar production',
         monthlyComparison: 'Monthly consumption vs solar production',
         impactTitle: 'Your environmental impact',
-        overviewEyebrow: 'Recommended solar system',
         overviewTitle: 'Home solar system',
         overviewCopy: 'Calculated from your location, roof and consumption inputs.',
         editData: 'Edit details',

@@ -320,7 +320,7 @@
   line-height: 1.13 !important;
 }
 
-.quick-result__heading p:not(.result-kicker) {
+.quick-result__heading p {
   margin-top: 0.28rem;
   font-size: 0.78rem;
 }

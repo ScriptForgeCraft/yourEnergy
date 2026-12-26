@@ -227,12 +227,13 @@ test('the cinematic header uses one compact language control and retains normal 
 
 test('hero copy is localized and keeps example data visibly separate from a visitor result', () => {
   const expected = new Map([
-    [hy, ['Յուրովի տնօրինիր քո արևը։', 'Հայաստանում', 'Հաշվել իմ տան համար']],
-    [ru, ['Управляй своей солнечной энергией по-своему.', 'в Армении', 'Рассчитать для дома']],
-    [en, ['Manage your solar energy your way.', 'in Armenia', 'Calculate my home']]
+    [hy, ['Արևային', 'Հայաստանում', 'Հաշվել իմ տան համար']],
+    [ru, ['Солнечные', 'в Армении', 'Рассчитать для дома']],
+    [en, ['Solar power', 'in Armenia', 'Calculate my home']]
   ]);
-  for (const [content, [eyebrow, accent, cta]] of expected) {
-    assert.equal(content.hero.eyebrow, eyebrow);
+  for (const [content, [lead, accent, cta]] of expected) {
+    assert.equal(content.hero.titleLead, lead);
+    assert.equal(content.hero.eyebrow, undefined);
     assert.equal(content.hero.titleAccent, accent);
     assert.equal(content.hero.openCalculator, cta);
     assert.equal(content.hero.dashboardExample.annualGenerationKwh, 8420);

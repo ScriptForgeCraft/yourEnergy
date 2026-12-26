@@ -89,7 +89,6 @@ export const createLocalizedCatalog = (catalog, locale) => {
     ...catalog,
     hero: {
       ...catalog.hero,
-      eyebrow: EQUIPMENT_COPY[locale].page.eyebrow,
       title: EQUIPMENT_COPY[locale].page.title,
       subtitle: EQUIPMENT_COPY[locale].page.subtitle
     },

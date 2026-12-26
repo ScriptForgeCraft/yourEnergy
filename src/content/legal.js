@@ -7,7 +7,6 @@ const section = (title, ...blocks) => ({ title, blocks });
 const privacyDocuments = {
   hy: {
     title: 'Գաղտնիության քաղաքականություն',
-    eyebrow: 'ԻՐԱՎԱԿԱՆ ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',
     updated: 'Վերջին թարմացումը՝ 5 հոկտեմբերի 2026 թ.',
     intro:
       'Սույն Գաղտնիության քաղաքականությունը բացատրում է, թե ինչպես է «ՅՈՒՐ ԷՆԵՐՋԻ» ՍՊԸ-ն (ապրանքանիշ՝ YOURENERGY) հավաքում, օգտագործում և պաշտպանում անձնական տվյալները yourenergy.am կայքից օգտվելիս, հաշվարկ կատարելիս կամ մեզ հետ կապ հաստատելիս։',
@@ -209,7 +208,6 @@ const privacyDocuments = {
   },
   ru: {
     title: 'Политика конфиденциальности',
-    eyebrow: 'ЮРИДИЧЕСКАЯ ИНФОРМАЦИЯ',
     updated: 'Последнее обновление: 5 октября 2026 года',
     intro:
       'Настоящая Политика конфиденциальности объясняет, как ООО «ЮР ЭНЕРДЖИ» (бренд YOURENERGY) собирает, использует и защищает персональные данные при использовании сайта yourenergy.am, солнечного калькулятора и при обращении в компанию.',
@@ -415,7 +413,6 @@ const privacyDocuments = {
   },
   en: {
     title: 'Privacy Policy',
-    eyebrow: 'LEGAL INFORMATION',
     updated: 'Last updated: 5 October 2026',
     intro:
       'This Privacy Policy explains how YOUR ENERGY LLC (brand: YOURENERGY) collects, uses and protects personal data when you use yourenergy.am, use the solar calculator or contact us.',
@@ -614,7 +611,6 @@ const privacyDocuments = {
 const termsDocuments = {
   hy: {
     title: 'Օգտագործման պայմաններ',
-    eyebrow: 'ԻՐԱՎԱԿԱՆ ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',
     updated: 'Վերջին թարմացումը՝ 21 սեպտեմբերի 2026 թ.',
     intro:
       'Սույն Պայմանները կարգավորում են yourenergy.am կայքի, կայքում հրապարակված տեղեկությունների, արևային հաշվիչի և այլ հասանելի առցանց գործիքների օգտագործումը։ Կայքից օգտվելով՝ դուք հաստատում եք, որ ծանոթացել եք սույն Պայմաններին։',
@@ -776,7 +772,6 @@ const termsDocuments = {
   },
   ru: {
     title: 'Условия использования',
-    eyebrow: 'ЮРИДИЧЕСКАЯ ИНФОРМАЦИЯ',
     updated: 'Последнее обновление: 21 сентября 2026 года',
     intro:
       'Настоящие Условия регулируют использование сайта yourenergy.am, размещённой на нём информации, солнечного калькулятора и других доступных онлайн-инструментов. Используя сайт, вы подтверждаете, что ознакомились с настоящими Условиями.',
@@ -940,7 +935,6 @@ const termsDocuments = {
   },
   en: {
     title: 'Terms of Use',
-    eyebrow: 'LEGAL INFORMATION',
     updated: 'Last updated: 21 September 2026',
     intro:
       'These Terms govern your use of yourenergy.am, the information published on the website, the solar calculator and other online tools made available through the website. By using the website, you acknowledge that you have read these Terms.',

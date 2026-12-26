@@ -107,10 +107,15 @@
         <div class='container'>
           <h2 id='about-partners-title'>{{aboutPage.partners.title}}</h2>
           <ul class='about-partners__list' role='list'>
-            {{#each aboutPage.partners.items}}
+            {{#each aboutPage.partners.groups}}
               <li>
-                <img src='{{logo}}' alt='' loading='lazy' decoding='async' />
-                <div><h3>{{name}}</h3><p>{{detail}}</p></div>
+                <div class='about-partners__logos'>
+                  {{#each companies}}
+                    <img class='about-partners__logo--{{id}}' src='{{logo}}' alt='{{name}}'
+                      width='{{width}}' height='{{height}}' loading='lazy' decoding='async' />
+                  {{/each}}
+                </div>
+                <p>{{caption}}</p>
               </li>
             {{/each}}
           </ul>

@@ -17,7 +17,6 @@ if (!featuredProject) {
 
 const featuredDetailCopy = Object.freeze({
   ru: {
-    eyebrow: 'РЕАЛИЗОВАННЫЙ ПРОЕКТ',
     metaDescription: 'Карточка реализованного проекта YOURENERGY',
     introPrefix:
       'Реализованная солнечная система для частного дома с опубликованной установленной мощностью',
@@ -53,7 +52,6 @@ const featuredDetailCopy = Object.freeze({
     calculatorAction: 'Рассчитать свой проект'
   },
   hy: {
-    eyebrow: 'ԻՐԱԿԱՆԱՑՎԱԾ ՆԱԽԱԳԻԾ',
     metaDescription: 'YOURENERGY-ի իրականացված նախագծի քարտ',
     introPrefix: 'Առանձնատան համար իրականացված արևային համակարգ՝ հրապարակված տեղադրված հզորությամբ',
     photoCaption: 'Օբյեկտի հրապարակված լուսանկարը',
@@ -88,7 +86,6 @@ const featuredDetailCopy = Object.freeze({
     calculatorAction: 'Հաշվարկել իմ նախագիծը'
   },
   en: {
-    eyebrow: 'COMPLETED PROJECT',
     metaDescription: 'Completed YOURENERGY project record',
     introPrefix: 'A completed residential solar system with a published installed capacity of',
     photoCaption: 'Published photograph of the site',
@@ -139,7 +136,6 @@ const buildFeaturedCase = (locale) => {
       ogTitle: `${translation.title} | YOURENERGY`,
       ogDescription: `${translation.region}: ${power}, ${production}.`
     },
-    eyebrow: copy.eyebrow,
     category: translation.category,
     location: `${translation.city}, ${COUNTRY_NAMES[locale]}`,
     title: translation.title,

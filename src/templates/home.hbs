@@ -350,11 +350,10 @@
       </div>
       <div class='container faq-preview__inner'>
         <header class='faq-preview__heading'>
-          
           <h2 id='faq-title'><span>{{faq.homeTitleLead}}</span><mark>{{faq.homeTitleAccent}}</mark><span>{{faq.homeTitleTail}}</span></h2>
           <p>{{faq.previewIntro}}</p>
         </header>
-        <nav class='faq-preview__grid' aria-label='{{faq.eyebrow}}'>{{#each faq.previewItems}}<a class='faq-preview__card'
+        <nav class='faq-preview__grid' aria-labelledby='faq-title'>{{#each faq.previewItems}}<a class='faq-preview__card'
             href='{{../faqHref}}#{{target}}'><span class='faq-preview__icon'><svg class='inline-icon' aria-hidden='true'>
                 <use href='/icons.svg#{{icon}}'></use>
               </svg></span><span

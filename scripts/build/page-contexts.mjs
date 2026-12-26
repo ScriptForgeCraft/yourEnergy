@@ -58,7 +58,6 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
   const languageLabels = Object.freeze({ hy: 'AM', ru: 'RU', en: 'EN' });
   const calculatorModeControl = Object.freeze({
     hy: {
-      eyebrow: 'Արևային հաշվիչ',
       title: 'Պարզեք Ձեր արևային ներուժը',
       label: 'Հաշվիչի ռեժիմ',
       quick: 'Արագ',
@@ -71,7 +70,6 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       }
     },
     ru: {
-      eyebrow: 'Солнечный калькулятор',
       title: 'Узнайте потенциал солнечной энергии',
       label: 'Режим калькулятора',
       quick: 'Быстрый',
@@ -84,7 +82,6 @@ export const createPageContextBuilder = ({ publicEnv, pages }) => {
       }
     },
     en: {
-      eyebrow: 'Solar calculator',
       title: 'See your solar potential',
       label: 'Calculator mode',
       quick: 'Quick',

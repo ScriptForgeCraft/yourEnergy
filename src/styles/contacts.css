@@ -932,7 +932,8 @@
 .meeting-dialog {
   width: min(560px, calc(100% - 28px));
   max-height: calc(100dvh - 28px);
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 0;
   border-radius: 18px;
   padding: 0;
@@ -1031,32 +1032,23 @@
   line-height: 1.45;
 }
 
-.meeting-dialog__eyebrow {
-  margin: 0;
-  color: var(--color-ink);
-  font-size: 0.875rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
 .meeting-dialog h2,
 .meeting-dialog h3,
-.meeting-dialog__content > p:not(.meeting-dialog__eyebrow, .meeting-dialog__selection),
+.meeting-dialog__content > p:not(.meeting-dialog__selection),
 .meeting-picker__date {
   margin: 0;
 }
 
 .meeting-dialog h2 {
-  max-width: 15ch;
-  margin-top: -13px;
+  max-width: min(18ch, calc(100% - 2rem));
+  text-wrap: balance;
   color: #102337;
   font-size: clamp(1.7rem, 4vw, 2.3rem);
   line-height: 1;
   letter-spacing: -0.05em;
 }
 
-.meeting-dialog__content > p:not(.meeting-dialog__eyebrow, .meeting-dialog__selection) {
+.meeting-dialog__content > p:not(.meeting-dialog__selection) {
   max-width: 36rem;
   margin-top: -12px;
   color: #627185;
@@ -1127,8 +1119,9 @@
 
 .meeting-calendar__weekdays {
   margin-top: 15px;
-  color: #738093;
-  font-size: 0.875rem;
+  color: #546779;
+  font-size: clamp(0.75rem, 3.5vw, 0.875rem);
+  white-space: nowrap;
   font-weight: 800;
 }
 
@@ -1202,6 +1195,19 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
+}
+
+@media (max-width: 380px) {
+  .meeting-dialog__content {
+    padding-inline: 1rem;
+  }
+  .meeting-calendar__weekdays,
+  .meeting-calendar__days {
+    column-gap: 2px;
+  }
+  .meeting-times {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .meeting-times__button {
